@@ -5,5 +5,24 @@
         <link>https://zlizpro.github.io/messauto-next/appcast.xml</link>
         <description>Most recent changes with links to updates.</description>
         <language>zh-CN</language>
+        <item>
+            <title>Version 0.1.1</title>
+            <pubDate>Thu, 24 Dec 2026 13:45:17 +0800</pubDate>
+            <sparkle:version>2</sparkle:version>
+            <sparkle:shortVersionString>0.1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[# 码上 v0.1.1 · MessAuto Next
+
+## 新增：Sparkle 自动更新
+- 菜单「检查更新…」直接走 Sparkle（弹系统式更新窗）
+- 设置新增「更新」区：当前版本、检查更新…、**自动检查更新**开关（默认开，每天后台检查一次）
+- 更新来源：appcast `https://zlizpro.github.io/messauto-next/appcast.xml`，更新包走 GitHub Releases
+- 签名验证：EdDSA（`SUPublicEDKey`），未签名/签名不符的包 Sparkle 会拒绝
+
+## 其他
+- universal（arm64 + x86_64）· 最低 macOS 13.0 · 自签 MessAuto Signing
+- 版本 0.1.1 / build 2]]></description>
+            <enclosure url="https://github.com/zlizpro/messauto-next/releases/download/v0.1.1/Mashang-0.1.1.zip" sparkle:edSignature="EEj/YMtxpBMBq3Y5rt/bKKVEaTcAa4F7P2BvnlyvmWlJqoXWZ1GfTy3UpzgxITUJxAkkkzNGSWS9l0a3XIKJBw==" length="1884738" type="application/octet-stream" />
+        </item>
     </channel>
 </rss>
