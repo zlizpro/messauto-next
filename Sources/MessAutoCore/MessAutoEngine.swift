@@ -35,8 +35,23 @@ public final class MessAutoEngine {
 
     public private(set) var diagnostics = Diagnostics()
 
+    private let settingsLock = NSLock()
+    private var _settings: MessAutoSettings
+
+    /// 设置快照（加锁读写：监听源队列解析时读到的是完整的一份）
     public var settings: MessAutoSettings {
-        didSet { if settings != oldValue { applySettings() } }
+        get {
+            settingsLock.lock()
+            defer { settingsLock.unlock() }
+            return _settings
+        }
+        set {
+            settingsLock.lock()
+            let old = _settings
+            _settings = newValue
+            settingsLock.unlock()
+            if old != newValue { applySettings() }
+        }
     }
 
     private let messagesMonitor: MessagesMonitor
@@ -56,7 +71,7 @@ public final class MessAutoEngine {
                 messagesMonitor: MessagesMonitor = MessagesMonitor(),
                 mailMonitor: MailMonitor = MailMonitor(),
                 notificationMonitor: NotificationMonitor = NotificationMonitor()) {
-        self.settings = settings
+        self._settings = settings
         self.messagesMonitor = messagesMonitor
         self.mailMonitor = mailMonitor
         self.notificationMonitor = notificationMonitor
@@ -155,6 +170,11 @@ public final class MessAutoEngine {
     // MARK: - 解析 + 投递
 
     private func process(text: String, source: String) {
+        // 调试：MASHANG_DEBUG=1 时打印通知/邮件文本摘要（不含正文全文）
+        if ProcessInfo.processInfo.environment["MASHANG_DEBUG"] != nil {
+            let preview = text.prefix(50).replacingOccurrences(of: "\n", with: "¶")
+            log("messauto debug: text len=\(text.count) preview=\(preview)")
+        }
         guard let code = CodeParser.extract(from: text,
                                             keywords: settings.keywords,
                                             regex: settings.regex) else { return }

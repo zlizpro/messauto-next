@@ -34,9 +34,20 @@ final class FileLog {
         queue.sync { Self.append("", to: TomlConfigStore.logURL) }
     }
 
+    private static let maxBytes: Int64 = 5 * 1024 * 1024
+
     private static func append(_ text: String, to url: URL) {
         let fm = FileManager.default
         try? fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        // 日志轮转：超过 5MB 就把旧文件轮成 app.log.1（只留一份），避免长期运行无限增长
+        if let attrs = try? fm.attributesOfItem(atPath: url.path),
+           let size = (attrs[.size] as? NSNumber)?.int64Value,
+           size > maxBytes {
+            let rotated = url.deletingLastPathComponent()
+                .appendingPathComponent(url.lastPathComponent + ".1")
+            try? fm.removeItem(at: rotated)
+            try? fm.moveItem(at: url, to: rotated)
+        }
         if !fm.fileExists(atPath: url.path) {
             fm.createFile(atPath: url.path, contents: nil)
         }

@@ -58,8 +58,11 @@ final class AppState: ObservableObject {
         if ax != axGranted { axGranted = ax }
     }
 
-    // MARK: - 配置修改（立即写盘 + 应用）
+    // MARK: - 配置修改（防抖写盘 + 应用）
 
+    private var pendingCommit: DispatchWorkItem?
+
+    /// UI 立即看到新配置；写盘 / 引擎应用 / 登录项同步做 250ms 防抖（避免输入框逐字触发 SQLite 探测与写盘卡顿）。
     func update(_ mutate: (inout AppConfig) -> Void) {
         var c = config
         mutate(&c)
@@ -70,6 +73,21 @@ final class AppState: ObservableObject {
         guard c != config else { return }
         L10n.language = c.language
         config = c
+        scheduleCommit()
+    }
+
+    private func scheduleCommit() {
+        pendingCommit?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.commitNow() }
+        pendingCommit = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: work)
+    }
+
+    /// 立即把当前配置落盘并应用到引擎（「试一下」/ 退出前调用，保证不吃到旧设置）。
+    func commitNow() {
+        pendingCommit?.cancel()
+        pendingCommit = nil
+        let c = config
         store.save(c)
         LaunchAtLogin.sync(c.launchAtLogin)
         engine.settings = c.toSettings()
@@ -77,7 +95,8 @@ final class AppState: ObservableObject {
     }
 
     func runTest(_ text: String) -> String? {
-        engine.runTest(text: text)
+        if pendingCommit != nil { commitNow() }
+        return engine.runTest(text: text)
     }
 }
 

@@ -38,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        state?.commitNow()
         FileLog.shared.info("码上 terminate")
         state?.engine.stopAll()
     }

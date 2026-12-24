@@ -162,3 +162,30 @@ version = 1
 - SwiftPM `--show-bin-path` 搭配多 `--arch` 输出 `.build/out/Products/Release`（新构建系统路径）。
 - x86_64 deprecation warning（Xcode 27）只是 warning；deployment target 实为 13.0（`vtool` 已验证）。
 
+## 12. 审查 / 压测与修复（2026-12-24 13:10–13:20）
+
+### 发现并修复的问题
+
+| # | 问题 | 修复 |
+|---|---|---|
+| 1 | **日志无限增长**：旧 Rust 版留下的 `app.log` 已 **1.52 GB / 1777 万行**，且新 App 也只追加不轮转 | `FileLog` 加 5MB 轮转（`app.log` → `app.log.1`，只留一份）；旧大日志压缩归档为 `app.log.rust-20260915-20261224.gz`（59.8 MB） |
+| 2 | **输入卡片顿**：设置页每个按键都同步 `store.save` + `LaunchAtLogin.sync`（SMAppService 查询）+ `engine.settings` → `applySettings` → 3 次 SQLite/目录探针（主线程） | `AppState.update` 改为 250ms 防抖（`commitNow`）；「试一下」/ 退出前强制 flush，避免吃到旧设置；UI 本身仍即时更新 |
+| 3 | **通知源无自愈**：无 FDA 启动 → `watermarkReady=false` → `pollTick()` 直接 return，授权后不重启永远补不上（usernoted 容器 FSEvents 又不可靠） | `pollTick` 在未就绪时每 2s 尝试 `_establishWatermark()`（成功即 `lastDBStamp = dbStamp()` 正常轮询） |
+| 4 | **settings 跨线程读写竞态**：引擎队列读 `settings`、主线程写，无同步 | `NSLock` 加锁 accessor（getter/setter 均锁；setter 比较后触发 applySettings） |
+
+### 实测结果
+
+- **泄漏**：`leaks <pid>` → `0 leaks for 0 total leaked bytes`；RSS：启动 ~57 MB → 首次打开设置窗后 ~100 MB 稳定；反复开/关设置窗（3 + 8 次）99.6 → 100.5 MB（每轮 <0.1 MB，趋平）
+- **CPU**：空闲 0.0%，5 线程（`top`）
+- **通知压测**（单进程 osascript 8 连发，0.35s 间隔）：8 条全部解析、8 次 `code found`、悬浮窗始终单窗 172×104 不叠堆
+- **同码去重**：两条 555666（0.5s 间隔）只投递 1 次
+- **其它系统通知**：腾讯柠檬等真实 App 通知进来也正常写入 `通知库 新记录` 日志（有效 1）
+- **重装**（原包移废纸篓 → ditto 新包到 /Applications）：自签 DR 稳定，**FDA / 辅助功能授权无需重勾**（日志 `permissions: fullDiskAccess=true accessibility=true`）
+- 120 项单测重跑全过
+
+### 非 App 问题（记录一下）
+
+- 用**多个独立 `osascript` 进程**以 0.35s 间隔快速连发 8 条通知时，macOS Notification Center 写入的 `record.data` 里字符串本身就损坏（UTF-16 里出现 U+FFFD/私用区），App 收到的是乱码 → 提不出码。单进程 osascript 连发（`delay`）或正常通知完全正常。属于系统通知库侧行为，不是解析 bug。
+- `com.nousresearch.hermes` 的通知正文若带「验证码/验证…」+ 数字会被通知源按规则提取（示例中曾从 Hermes 消息提取出 5 位候选）——通知源正常行为，留意即可。
+
+
