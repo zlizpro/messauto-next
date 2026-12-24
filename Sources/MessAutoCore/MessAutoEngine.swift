@@ -131,6 +131,8 @@ public final class MessAutoEngine {
         if !messagesMonitor.start() {
             messagesRunning = false
             log("messauto: messages watcher failed to start")
+        } else {
+            log("messauto: messages watcher started")
         }
     }
 
@@ -145,6 +147,8 @@ public final class MessAutoEngine {
         if !mailMonitor.start() {
             mailRunning = false
             log("messauto: mail watcher failed to start")
+        } else {
+            log("messauto: mail watcher started")
         }
     }
 
@@ -159,6 +163,8 @@ public final class MessAutoEngine {
         if !notificationMonitor.start() {
             notificationsRunning = false
             log("messauto: notification watcher failed to start")
+        } else {
+            log("messauto: notification watcher started")
         }
     }
 

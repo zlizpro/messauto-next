@@ -11,11 +11,11 @@
 
 import Foundation
 
-enum AttributedBodyParser {
+public enum AttributedBodyParser {
     private static let nsStringBytes: [UInt8] = Array("NSString".utf8)
 
     /// 从 attributedBody 原始字节里尽力提取正文。
-    static func extractText(from blob: Data) -> String? {
+    public static func extractText(from blob: Data) -> String? {
         guard !blob.isEmpty else { return nil }
         let bytes = [UInt8](blob)
         if let text = parseTypedstreamString(bytes) { return text }

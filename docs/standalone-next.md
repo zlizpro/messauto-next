@@ -188,4 +188,11 @@ version = 1
 - 用**多个独立 `osascript` 进程**以 0.35s 间隔快速连发 8 条通知时，macOS Notification Center 写入的 `record.data` 里字符串本身就损坏（UTF-16 里出现 U+FFFD/私用区），App 收到的是乱码 → 提不出码。单进程 osascript 连发（`delay`）或正常通知完全正常。属于系统通知库侧行为，不是解析 bug。
 - `com.nousresearch.hermes` 的通知正文若带「验证码/验证…」+ 数字会被通知源按规则提取（示例中曾从 Hermes 消息提取出 5 位候选）——通知源正常行为，留意即可。
 
+## 13. 短信源真机实测（2026-12-24 13:22–13:25）
+
+- **现象**：真短信进库（rowid 322/323，`--dump-messages` 看到 `text` 列有正文 `验证码：123789¶5分钟内有效`，CodeParser 提 `123789` 正常），但运行中的 App 没有任何 `消息库 FSEvent` 日志 → 没查库、没弹窗。
+- **根因**：`~/Library/Messages` 的 FSEvents 对 **imagent 写 `chat.db-wal` 不派发事件**（eaves 插件版同样受影响，此前只做过 tmp 库单测，未真机短信验过）。
+- **修复**：`MessagesMonitor` 加 **1s 轮询兜底**（stat `chat.db / -wal / -shm` 的 size+mtime 签名，变了才 `_poll()`；空闲零 SQL；`stop()`/`deinit` 取消 timer；FSEvent 保留作快路径）。同一补丁已移植到檐雀 `EavesSparrow/MessAuto/MessagesMonitor.swift`（+ `NotificationMonitor.pollTick` 自愈），檐雀 `xcodebuild Debug` → BUILD SUCCEEDED（未安装/未推送，等哥）。
+- **诊断**：App 加 `--dump-messages`（读 chat.db 最近 6 条 → rowid / textLen / recovered / code / preview，读完退出）；debug 日志 env：独立版 `MASHANG_DEBUG=1`（engine 文本摘要、消息 FSEvent raw、poll 条数 / 水位），檐雀用 `MESS_AUTO_DEBUG`。
+
 

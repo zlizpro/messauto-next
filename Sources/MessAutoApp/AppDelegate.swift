@@ -21,6 +21,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         state.start()
 
+        if args.contains("--dump-messages") {
+            DispatchQueue.global().async {
+                let lines = DebugDump.dumpRecentMessages()
+                for line in lines {
+                    FileLog.shared.info("dump: \(line)")
+                    fputs(line + "\n", stderr)
+                }
+                DispatchQueue.main.async { NSApp.terminate(nil) }
+            }
+            return
+        }
+
         if args.contains("--test") {
             runTestMode()
             if args.contains("--test-exit") {
