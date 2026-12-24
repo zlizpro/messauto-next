@@ -234,4 +234,16 @@ version = 1
 - Release notes：`~/dev/messauto-release/RELEASE_NOTES_v0.1.0.md`；README 加了下载/Releases 段
 - 檐雀 v0.3.13（build 49）同一天已发布（见上一节），/Applications 已换 Release 构建
 
+## 17. 自动更新（Sparkle 2）+ 仓库公开（2026-12-24 13:52）
+
+- 仓库改 public：`gh repo edit zlizpro/messauto-next --visibility public --accept-visibility-change-consequences`
+- Sparkle 2.9.1（SwiftPM `.package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.9.1")`，product Sparkle 进 MessAutoApp；框架在 `.build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework`）
+  - build_app.sh：`ditto` 嵌入 `Contents/Frameworks/Sparkle.framework` + 无 `@executable_path/../Frameworks` rpath 时 `install_name_tool -add_rpath`
+  - EdDSA 密钥：`generate_keys --account messauto` → 公钥 `dvw2LmA3RjgjvbuoCvp5si3dlotX3obIpHeE8sqjOsU=`（scripts/Info.plist `SUPublicEDKey`），私钥 `~/.config/messauto/sparkle_private_key`（`-x` 导出）；`SUFeedURL = https://zlizpro.github.io/messauto-next/appcast.xml`；`SUEnableAutomaticChecks = true`
+- 代码：`Sources/MessAutoApp/Updater.swift`（`SPUStandardUpdaterController` + delegate 日志：appcast loaded / didNotFindUpdate / didFindValidUpdate / cycle finished / will show modal alert；`supportsGentleScheduledUpdateReminders=false`）；菜单「检查更新…」→ `Updater.shared.checkForUpdates()`；设置新增「更新」区（当前版本 / 检查更新… / 自动检查更新 Toggle）；`--test`/`--mail-inject-test` 不启动 updater
+- 发布基建：`updater/appcast.xml`；`.github/workflows/static.yml`（Pages 部署 updater/）；`gh api -X POST repos/zlizpro/messauto-next/pages -f build_type=workflow`；`scripts/sparkle_appcast.py`（sign_update 从 `.build/artifacts/.../bin` 找）；`scripts/release.sh <ver> <build> [--notes-file]`（构建→zip `~/dev/messauto-release/Mashang-<ver>.zip`→appcast→push main/tag→等 feed→gh release create→资产校验）
+- 版本：**0.1.1 (2)** 首次带 Sparkle；**0.1.2 (3)** 加 delegate 日志 + 去 gentle reminder 警告
+- E2E 实测：/Applications 装 0.1.1 → 菜单「检查更新…」→ `AXWindow id=SUUpdateAlert`「A new version of 码上 is available! 码上 0.1.2 is now available—you have 0.1.1.」→ 点 **Install Update** → `SUStatus` Ready to Install → **Install and Relaunch** → /Applications 自动变 0.1.2 (3) 且重启（PID 换新），FDA/辅助功能仍 ✓，codesign verify ok、universal、Sparkle.framework 在
+- 坑：0.1.1 尚未加 delegate 时 log 里只有 `updater: checkForUpdates()`（看不到结果）；加 delegate 后确认 up-to-date 弹窗 `You're up to date! 码上 0.1.1 is currently the newest version available.`；AX 里更新窗 id 为 SUUpdateAlert / SUStatus；AXPress「Install and Relaunch」返回 -25204 是因为 app 已重启（其实已成功）
+
 
