@@ -15,9 +15,15 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.1.0</string>
+	<string>0.1.1</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
+	<key>SUFeedURL</key>
+	<string>https://zlizpro.github.io/messauto-next/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>dvw2LmA3RjgjvbuoCvp5si3dlotX3obIpHeE8sqjOsU=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>LSUIElement</key>

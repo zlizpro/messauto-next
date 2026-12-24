@@ -152,9 +152,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     @objc private func openLogFile() { AppFiles.openLog() }
 
     @objc private func checkUpdates() {
-        if let url = URL(string: "https://github.com/zlizpro/MessAutoNext/releases") {
-            NSWorkspace.shared.open(url)
-        }
+        Updater.shared.checkForUpdates()
     }
 
     @objc private func hideIcon() { statusItem.isVisible = false }

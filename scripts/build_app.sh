@@ -30,6 +30,18 @@ cp "$ROOT/assets/MenuBarIconTemplate.png" "$APP/Contents/Resources/"
 cp "$ROOT/assets/MenuBarIconTemplate@2x.png" "$APP/Contents/Resources/"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
+echo "==> embed Sparkle.framework"
+FW_SRC="$(find "$ROOT/.build/artifacts/sparkle/Sparkle/Sparkle.xcframework" -maxdepth 2 -name 'Sparkle.framework' | head -1)"
+if [ -z "$FW_SRC" ]; then
+  echo "Sparkle.framework not found (run: swift package resolve)" >&2
+  exit 1
+fi
+mkdir -p "$APP/Contents/Frameworks"
+ditto "$FW_SRC" "$APP/Contents/Frameworks/Sparkle.framework"
+if ! otool -l "$APP/Contents/MacOS/$BIN_NAME" | grep -q '@executable_path/../Frameworks'; then
+  install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/$BIN_NAME"
+fi
+
 echo "==> lipo"
 lipo -info "$APP/Contents/MacOS/$BIN_NAME"
 

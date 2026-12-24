@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+    <channel>
+        <title>码上 (MessAuto Next) Updates</title>
+        <link>https://zlizpro.github.io/messauto-next/appcast.xml</link>
+        <description>Most recent changes with links to updates.</description>
+        <language>zh-CN</language>
+    </channel>
+</rss>

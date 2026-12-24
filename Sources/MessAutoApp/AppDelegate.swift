@@ -86,6 +86,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 SettingsWindowController.shared.show(state: state)
             }
         }
+
+        // Sparkle 自动更新（诊断/测试模式不启动，避免意外弹更新窗）
+        if !args.contains("--test") && !args.contains("--mail-inject-test") {
+            Updater.shared.start()
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

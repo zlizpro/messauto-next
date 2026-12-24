@@ -12,6 +12,13 @@
 从 [Releases](https://github.com/zlizpro/messauto-next/releases) 下载最新的 `Mashang-<版本>.zip`，解压后把「码上.app」拖进 `/Applications`。
 首次运行需在 系统设置 → 隐私与安全性 勾选「码上」的 **完全磁盘访问** 与 **辅助功能**。
 
+## 自动更新
+
+基于 [Sparkle 2](https://sparkle-project.org)（EdDSA 签名校验）：
+- 菜单「检查更新…」手动检查
+- 设置 → 更新：可开关「自动检查更新」（默认开，每天后台检查一次）
+- Appcast：`https://zlizpro.github.io/messauto-next/appcast.xml`（`updater/appcast.xml` 由 GitHub Pages 托管），更新包为 GitHub Release 资产
+
 ## 结构
 
 ```

@@ -59,6 +59,7 @@ struct SettingsView: View {
     @State private var newKeyword = ""
     @State private var testInput = "【腾讯云】验证码：134560，5分钟内有效，请勿泄漏"
     @State private var testResult: String?
+    @State private var autoUpdate = false
 
     private var cfg: AppConfig { state.config }
 
@@ -221,13 +222,47 @@ struct SettingsView: View {
             } header: {
                 Text(L10n.t("自检", "Diagnostics"))
             }
+
+            Section {
+                HStack {
+                    Text(L10n.t("当前版本", "Version") + " " + Self.appVersion)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button(L10n.t("检查更新…", "Check for Updates…")) {
+                        Updater.shared.checkForUpdates()
+                    }
+                }
+                Toggle(isOn: $autoUpdate) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(L10n.t("自动检查更新", "Automatically Check for Updates"))
+                        Text(L10n.t("每天在后台检查一次，有新版本时弹窗提示", "Check once a day in the background and prompt when an update is available"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            } header: {
+                Text(L10n.t("更新", "Updates"))
+            }
         }
         .formStyle(.grouped)
         .frame(width: 520, height: 760)
         .onAppear {
             state.refreshDiagnostics()
             state.engine.applySettings()
+            autoUpdate = Updater.shared.automaticallyChecksForUpdates
         }
+        .onChange(of: autoUpdate) { newValue in
+            if Updater.shared.automaticallyChecksForUpdates != newValue {
+                Updater.shared.automaticallyChecksForUpdates = newValue
+            }
+        }
+    }
+
+    private static var appVersion: String {
+        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+        let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        return b.isEmpty ? v : "\(v) (\(b))"
     }
 
     // MARK: - 小部件

@@ -8,6 +8,9 @@ let package = Package(
         .library(name: "MessAutoCore", targets: ["MessAutoCore"]),
         .executable(name: "Mashang", targets: ["MessAutoApp"]),
     ],
+    dependencies: [
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.9.1"),
+    ],
     targets: [
         .target(
             name: "MessAutoCore",
@@ -15,7 +18,7 @@ let package = Package(
         ),
         .executableTarget(
             name: "MessAutoApp",
-            dependencies: ["MessAutoCore"],
+            dependencies: ["MessAutoCore", .product(name: "Sparkle", package: "Sparkle")],
             path: "Sources/MessAutoApp"
         ),
     ]
