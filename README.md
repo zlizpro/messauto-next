@@ -7,6 +7,11 @@
 - universal：arm64 + x86_64 · 最低 macOS 13.0
 - 配置/日志：`~/Library/Application Support/messauto/{config.toml, logs/app.log}`（与上游 MessAuto 同路径同字段，新增 `listen_notifications` / `language`）
 
+## 下载
+
+从 [Releases](https://github.com/zlizpro/messauto-next/releases) 下载最新的 `Mashang-<版本>.zip`，解压后把「码上.app」拖进 `/Applications`。
+首次运行需在 系统设置 → 隐私与安全性 勾选「码上」的 **完全磁盘访问** 与 **辅助功能**。
+
 ## 结构
 
 ```
