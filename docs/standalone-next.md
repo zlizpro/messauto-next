@@ -1,0 +1,164 @@
+# 码上 · MessAuto Next — 独立版方案 v2
+
+日期：2026-12-24 · 状态：待哥拍板
+依据：`plan.md`（v1 独立版）+ `plugin-only.md`（已落地的 Swift 内核）+ `../mockups/ui-standalone.html`（UI 验收草图）
+取代：`plan.md` 的 v1 外壳部分（内核设计沿用，外壳/命名/架构按本文件）
+
+## 1. 定位
+
+独立 macOS 菜单栏 App：**码上（MessAuto Next）** — 监听「信息」/「邮件」/「系统通知」，
+本地提取验证码，投递到光标处（悬浮窗 / 剪贴板 / ⌘V / 逐字直输 / 自动回车）。
+
+- 与檐雀插件版的关系：**一套内核、两个壳**（独立 App = 主产品；檐雀插件版继续作为檐雀的功能）
+- 不做：应用内自更新（「检查更新…」打开 GitHub Releases）、Sparkle（需 Developer ID 公证）、刘海 HUD、第三方邮箱源（走通知源）
+- 与插件版同时开 → 双弹窗：约定同一时间只开一个（各自都是用户主动启动的）
+
+## 2. 已定决策
+
+| 项 | 决定 |
+|---|---|
+| 名称 | 码上 / MessAuto Next |
+| Bundle ID | `com.sining.messauto.swift` |
+| 主图标 | B2：暖橙渐变容器 + 白信封 + 「NEXT」→ `assets/AppIcon.icns`（已生成） |
+| 菜单栏图标 | `assets/MenuBarIconTemplate.png` / `@2x`（18/36pt template，已生成） |
+| 架构 | **universal binary：arm64 + x86_64**（大量 Intel Mac 还在用） |
+| 最低系统 | **macOS 13.0**（Ventura；`SMAppService` 要求 13+） |
+| 配置/日志 | 沿用 `~/Library/Application Support/messauto/{config.toml, logs/app.log}`（与上游同路径同字段，老配置直接可用） |
+| 许可 | GPL-3.0（与檐雀共享内核一致）；保留上游 MIT 版权声明（THIRD-PARTY） |
+| 签名 | 自签证书（**新建「MessAuto Signing」**，待哥拍板；不用 adhoc） |
+
+## 3. 仓库与模块结构（`~/dev/MessAutoSwift` 新建 git 仓库）
+
+```
+MessAutoSwift/
+├─ Package.swift                 swift-tools 5.9 · platforms: [.macOS(.v13)]
+├─ Sources/
+│  ├─ MessAutoCore/              纯内核库（从 eaves-sparrow/EavesSparrow/MessAuto 抽 10 文件）
+│  │   ├─ CodeParser.swift          关键词+正则+最近候选（上游 24 用例）
+│  │   ├─ AttributedBodyParser.swift
+│  │   ├─ FileEventWatcher.swift    FSEvents 封装
+│  │   ├─ MessagesMonitor.swift     chat.db 直读 + ROWID 水位守卫
+│  │   ├─ MailMonitor.swift         Mail/V* 动态探测 + .emlx
+│  │   ├─ MIMEParser.swift / EmlxParser.swift
+│  │   ├─ NotificationMonitor.swift usernoted db + bplist + 1s 轮询兜底
+│  │   ├─ MessAutoDelivery.swift    NSPasteboard / CGEvent（⌘V/直输/Return）
+│  │   ├─ FloatingCodePanel.swift   172×104 无边框 NSPanel 单例
+│  │   ├─ MessAutoEngine.swift      新：总控（启停三源/5s 同码去重/投递顺序/试一下），依赖下面两个协议
+│  │   ├─ ConfigStore.swift         新：协议（load/save/变更回调）→ 独立版用 TOML，檐雀用 Defaults
+│  │   └─ LogSink.swift             新：协议（info/error）→ 独立版写文件；檐雀接 Log.shared
+│  └─ MessAutoApp/               菜单栏壳
+│      ├─ main.swift / AppDelegate.swift      NSStatusItem 启动、--test、单实例
+│      ├─ StatusBarController.swift           状态头 + 8 开关 + 操作项（见草图 ①）
+│      ├─ SettingsWindow.swift                独立设置窗（SwiftUI Form，见草图 ②）
+│      ├─ TomlConfigStore.swift               手写迷你 TOML 读写（扁平字段，兼容上游 config.toml）
+│      ├─ FileLog.swift                        app.log + os.log
+│      ├─ Permissions.swift                    FDA 探测（试开 chat.db）+ AX + NSAlert 引导 + 深链
+│      ├─ LaunchAtLogin.swift                  SMAppService
+│      └─ L10n.swift                           中英双语（跟随系统 / 简体中文 / English）
+├─ Tests/                         tests/M1..M35、M4、click、typing 测试壳（120 项）+ Engine/TOML 新测试
+├─ assets/                        AppIcon.icns / AppIcon-1024.png / iconset / MenuBarIconTemplate*.png
+├─ scripts/build_app.sh           universal 构建 → 组装「码上.app」→ codesign → lipo 校验
+├─ mockups/                       ui-standalone.html（验收标准）、ui-v1/v2、图标草稿
+└─ docs/                          standalone-next.md（本文件）、plugin-only.md、plan.md、dual-version.md
+```
+
+**檐雀侧**：独立版验收后再把 `EavesSparrow/MessAuto/` 的重复代码替换成本地 SPM 包依赖（一次性，构建验证）；在那之前檐雀现状不动。
+
+## 4. 与檐雀插件版的差异
+
+| 项 | 檐雀插件版（已完成） | 码上 独立版 |
+|---|---|---|
+| 配置 | 檐雀 `Defaults`（`messAuto*` 键） | `config.toml`（上游字段 + 新增 `listen_notifications`） |
+| 权限归属 | 授给檐雀（`com.zliz.eavesparrow`） | 授给码上自己（`com.sining.messauto.swift`）→ 首次要重新授权一次 |
+| 总开关 | 有（默认关） | **无**：App 在跑即启用；暂停 = 关掉监听项或退出 |
+| 菜单栏 | 檐雀 MenuBarExtra | 自有 NSStatusItem + NSMenu |
+| 设置 | 檐雀 设置 → 工具 → 验证码 | 独立设置窗（⌘,） |
+| 内核 | 10 个核心文件 + Manager + Settings 页 | 同内核抽成 `MessAutoCore` + 自有壳 |
+
+## 5. config.toml 字段（兼容上游 + 新增 1 个）
+
+```toml
+auto_paste = false
+auto_enter = false
+direct_input = false
+launch_at_login = false
+listen_message = true
+listen_email = true
+listen_notifications = true   # 新增；缺省按 true
+floating_window = true
+verification_keywords = ["验证码", "动态密码", "验证", "代码", "verification code", "captcha code", "verification", "captcha", "code", "인증"]
+verification_regex = "(?=[a-zA-Z0-9-]*[0-9])[a-zA-Z0-9-]{4,8}"
+version = 1
+```
+- 读取：文件不存在 → 用默认值并创建；缺 `listen_notifications` 按 true；解析失败 → 备份并回默认
+- 写入：设置窗/菜单任何改动立即写盘（无「保存」按钮）；顶层未知键尽量保留
+
+## 6. 权限与签名（最大风险点）
+
+1. **自签证书**「MessAuto Signing」（登录钥匙串，代码签名用途）→ 固定 designated requirement → 换版本/FDA 授权跨版本存活；**部署后不要再 adhoc 重签**
+2. 完全磁盘访问：探测 = 试开 `~/Library/Messages/chat.db`；深链 `x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles`
+3. 辅助功能：`AXIsProcessTrusted()`；深链 `Privacy_Accessibility`
+4. 首次启动：后台线程检测，缺哪个弹哪个 NSAlert（不阻塞主流程）；「稍后」关闭，菜单状态头持续用琥珀色提醒
+5. 重签后 TCC 失效的补救（写给以后的自己/哥）：系统设置里删 FDA 条目 → `+` 重新添加 `/Applications/码上.app` 再勾选
+
+## 7. 里程碑（2–3 个工作日）
+
+| 阶段 | 内容 | 预计 |
+|---|---|---|
+| S0 | `git init` + SwiftPM 骨架 + 资产/测试/文档搬迁 + Package.swift（macOS 13） | 0.25 天 |
+| S1 | 内核抽包：10 文件进 MessAutoCore + `MessAutoEngine` / `ConfigStore` / `LogSink` 解耦 + 测试壳搬迁 120 项全过 + universal 构建验证 | 0.5 天 |
+| S2 | 壳：NSStatusItem 菜单（8 开关 + 操作）+ 设置窗（草图 ②）+ TOML + 登录启动 + 权限引导 + 中英双语 + `--test` | 1 天 |
+| S3 | 打包脚本（universal / 码上.app / 自签 / Info.plist）+ 首次授权 + 真机 E2E + UI 对稿 | 0.5 天 |
+
+## 8. 验收标准
+
+- [ ] 内核测试：M1 24 + M2 22 + M3 24 + M35 28 + M4 22 = 120 项全过；新增 Engine / TOML 测试通过
+- [ ] `lipo -info 码上.app/Contents/MacOS/码上` → `x86_64 arm64`；`arch -x86_64`（Rosetta）下 `--test` 冒烟通过
+- [ ] 菜单栏图标 + 菜单 15 项、与设置窗/config.toml 双向同步；状态头权限徽标正确
+- [ ] 设置窗与 `mockups/ui-standalone.html` 逐项一致（分区、开关数、文案、自检行、权限行）
+- [ ] 真机：真短信 / 真邮件 / 通知源 → 悬浮窗 → 点大字直输进 TextEdit；复制 / 自动粘贴 / 自动回车
+- [ ] 自检行三绿（信息库 · 邮件目录 V* · 通知库）+ 最近读取时间
+- [ ] 深色模式、开机自启（SMAppService）、`--test` 弹 123456 / 654321
+- [ ] `codesign -dvv` 显示 Authority=MessAuto Signing
+
+## 9. 风险
+
+| 风险 | 等级 | 对策 |
+|---|---|---|
+| TCC 授权：新 App 要重新授一次 FDA + 辅助功能；重签即失效 | 高 | 自签证书固定签名；部署后不重签；文档写明「删 FDA 条目重加」流程 |
+| 与檐雀插件版同时开双弹窗 | 中 | 约定同时间只开一个（首启检测到对方? 不做互斥，保持简单） |
+| Intel 真机 | 中 | 本机 Rosetta 冒烟；最后需哥在一台 Intel Mac 上跑一次 |
+| x86_64 deprecation warning（Xcode 27） | 低 | 只是 warning；deployment target 13.0 继续构建 |
+| 通知库格式未公开、随系统变 | 中 | 双候选路径 + 自检行 + 独立「监听通知」开关可关 |
+| 抽包时弄坏檐雀 | 中 | 檐雀侧等独立版验收后再切；独立仓库先单测兜底 |
+
+## 10. 待哥拍板
+
+1. 签名：新建「MessAuto Signing」自签证书（推荐）？
+2. 檐雀侧内核：独立版验收后再切本地包（推荐）？
+3. UI：按 `mockups/ui-standalone.html` 动工（含菜单 15 项 / 设置 4 组 / 悬浮窗 3 来源 / 权限弹窗）？
+
+---
+
+## 11. 实施进度（2026-12-24）
+
+- **S0 完成**：`git init -b main`（本地仓库，无 remote）+ `Package.swift`（swift-tools 5.9，`.macOS(.v13)`）+ `.gitignore` + LICENSE(GPL-3.0) + THIRD-PARTY(MIT 上游声明) + README。
+- **S1 完成**：10 个内核文件抽入 `Sources/MessAutoCore/`（加 `public` 标记；`NotificationMonitor.skippedBundleIDs` 加 `com.sining.messauto.swift`）；新增 `MessAutoEngine.swift`（总控：三源/去重/投递/试一下/自检）、`MessAutoSettings.swift`、`MessAutoCoreLocale`（语言覆盖，独立版语言下拉用）。`tests/*/run.sh` 改指新仓库；**120 项测试全过**（M1 24 · M2 22 · M3 24 · M35 28 · M4 22）。
+- **S2 完成**：`Sources/MessAutoApp/`：`TomlConfig.swift`（AppConfig + 迷你 TOML 读写，兼容上游字段 + `listen_notifications`/`language`）、`AppState.swift`（@Published config ↔ 引擎；update 立即写盘）、`StatusBarController.swift`（NSStatusItem + NSMenu 15 项，menuNeedsUpdate 重建）、`SettingsWindow.swift`（SwiftUI Form 520 宽，四分组 + 自检）、`Permissions.swift`（NSAlert + 深链）、`LaunchAtLogin.swift`（SMAppService）、`FileLog.swift`、`L10n.swift`、`AppDelegate.swift`、`main.swift`。
+- **S3 本机验证完成**：
+  - 自签证书「MessAuto Signing」：`~/.config/messauto/signing/`（key/cert/p12），登录钥匙串已 import + `add-trusted-cert -r trustRoot -p codeSign`，`security find-identity -v -p codesigning` 2 条 valid（另 1 条是檐雀）。
+  - `scripts/build_app.sh`：universal 构建（`swift build -c release --arch arm64 --arch x86_64`）→ `lipo -info` = **x86_64 arm64**；`vtool -show-build` 两 slice 均 **minos 13.0**；组装 `dist/码上.app`（Info.plist：CFBundleName 码上 / Executable Mashang / Identifier com.sining.messauto.swift / LSUIElement / AppIcon）；`codesign` → `Identifier=com.sining.messauto.swift`、`Authority=MessAuto Signing`、`codesign --verify --deep --strict` 通过。
+  - 冒烟：`open dist/码上.app --args --test` → Quartz 窗口 owner「码上」layer 101 172×104（悬浮窗）；`arch -x86_64 .../Mashang --test --test-exit` Rosetta 跑通 exit 0。
+  - 设置窗：`--open-settings` 打开 520×788；AX 树逐项核对（投递 4 / 监听 3 / 启动与语言 / 识别规则 10 chips+添加+正则+试一下 / 自检三行+权限行+按钮）全在位；「试一下」AX 点击 → `→ 134560` + 弹预览浮窗（徽标 测试）；AX 拨动自动回车开关 → config.toml 立即写盘（true→false 往返一致）。
+  - 菜单：AXExtrasMenuBar 树 = 状态头「码上 ● 监听中」/ 权限行「⚠ 完全磁盘访问 ✗ · 辅助功能 ✗」/ 8 开关（✓ 与实际一致）/ 设置…/打开配置文件/打开日志/检查更新…/隐藏图标/退出码上；菜单栏图标为信封 template（截图核对）。
+  - 清理：旧 `~/Library/LaunchAgents/Messauto.plist`（指向已删的 MessAutoCustom）→ 移废纸篓；config.toml `launch_at_login` 暂置 false（dev 从 dist 路径注册过 SMAppService 已注销，避免登录项指到 dist）。
+- **待做（需哥参与）**：安装到 `/Applications/码上.app` → 授权 FDA + 辅助功能 → 自检三绿 → 真短信/邮件/通知 E2E → 深色模式 UI 对稿；檐雀插件总开关测试时先关（避免双弹窗）；最后把檐雀切到共享 MessAutoCore。
+
+### 踩坑记录
+
+- `security import` 导入 openssl 生成的 p12：**空密码会 MAC verification failed**；用非空密码（`-passout pass:messauto` → `-P messauto`）即可；本机 LibreSSL 3.3.6 不支持 `-legacy`。
+- public 类型的默认参数不能引用 internal init / static（`MessAutoEngine.init` 默认参数里的三个 Monitor()）→ 把 Monitor 的 `init`、`resolveDefaultDBPath` 改 public。
+- `@Published` 属性不挂 didSet：改成显式 `AppState.update()` 内写盘 + 更新引擎。
+- SwiftPM `--show-bin-path` 搭配多 `--arch` 输出 `.build/out/Products/Release`（新构建系统路径）。
+- x86_64 deprecation warning（Xcode 27）只是 warning；deployment target 实为 13.0（`vtool` 已验证）。
+

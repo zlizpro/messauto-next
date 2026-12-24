@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>码上 · MessAuto Next · 独立版 UI 草图</title>
+<style>
+  :root{
+    --ink:#1d1d1f; --sub:#6e6e73; --ter:#8e8e93; --line:#e5e5ea; --panel:#fff;
+    --blue:#0a84ff; --green:#28a745; --amber:#d97706; --red:#ff3b30;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Monaco,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#f5f5f7;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .page{max-width:1080px;margin:0 auto;padding:28px 24px 90px}
+
+  header.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:22px}
+  header.ph .hd{display:flex;gap:14px;align-items:center}
+  header.ph img.hico{width:56px;height:56px;border-radius:13px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  header.ph h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.2px}
+  header.ph p{margin:6px 0 0;font-size:13px;color:var(--sub)}
+  .chip-tbd{flex:none;font-size:12px;font-weight:600;color:#92400e;background:#fef3c7;border:1px solid #fde68a;padding:4px 10px;border-radius:999px}
+
+  .block{background:var(--panel);border-radius:16px;padding:22px 24px;margin-bottom:22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06)}
+  .bhead{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .bnum{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .bhead h2{margin:0;font-size:17px;font-weight:650}
+  .bhead .tech{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ter)}
+  .mrow{display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}
+  .notes{flex:1 1 290px;min-width:260px;margin:0;padding:0;list-style:none;font-size:12.5px;color:#3a3a3c;line-height:1.65}
+  .notes li{position:relative;padding-left:22px;margin-bottom:9px}
+  .notes li::before{content:attr(data-n);position:absolute;left:0;top:1px;width:16px;height:16px;border-radius:50%;background:#eef0f4;color:#3a3a3c;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .notes b{font-weight:600}
+  .notes code{font-family:var(--mono);font-size:11.5px;background:#f0f0f3;padding:1px 5px;border-radius:4px}
+
+  /* ---------- ① 桌面 + 菜单栏 + 下拉菜单 ---------- */
+  .desktop{position:relative;width:620px;max-width:100%;height:560px;border-radius:14px;overflow:hidden;
+    background:
+      radial-gradient(520px 320px at 12% 8%, rgba(255,255,255,.55), transparent 60%),
+      radial-gradient(420px 300px at 95% 100%, rgba(255,225,196,.75), transparent 62%),
+      linear-gradient(135deg,#78b3e6 0%, #a5cdf3 34%, #c9d7ee 55%, #e8c8d8 76%, #f4dcc6 100%);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+  .menubar{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px;color:#000;
+    background:rgba(255,255,255,.55);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5)}
+  .mbl,.mbr{display:flex;align-items:center;gap:14px;white-space:nowrap}
+  .mbl b{font-weight:700}
+  .apple{width:12px;height:14px;display:inline-block;background:#000;
+    -webkit-mask:radial-gradient(circle at 60% 88%, transparent 3.5px, #000 4px) center/100% 100% no-repeat;
+    mask:radial-gradient(circle at 60% 88%, transparent 3.5px, #000 4px) center/100% 100% no-repeat;
+    clip-path:path("M8.6 4.3c.6-.8 1-1.8.9-2.8-.9.1-1.9.6-2.5 1.4-.6.7-1 1.7-.9 2.7 1 0 1.9-.5 2.5-1.3zM9.5 5.6c-1.4-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.9-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.8 1.1 9 .8 1.1 1.7 2.3 2.9 2.2 1.1 0 1.6-.7 3-.7s1.8.7 3 .7c1.2 0 2-1.1 2.7-2.2.9-1.2 1.2-2.4 1.2-2.5 0 0-2.4-.9-2.4-3.6 0-2.3 1.8-3.3 1.9-3.4-1.1-1.6-2.7-1.7-3.5-1.7z")}
+  .mb-wifi{display:inline-block;width:14px;height:10px;border-radius:2px;background:linear-gradient(#000,#000) center bottom/100% 2px no-repeat}
+  .mb-bat{display:inline-block;width:22px;height:11px;border:1px solid rgba(0,0,0,.55);border-radius:3px;position:relative}
+  .mb-bat::after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:65%;background:#000;border-radius:1px}
+  .mb-ico{width:24px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:4px;position:relative}
+  .mb-ico.active{background:rgba(0,0,0,.16)}
+
+  .dropdown{position:absolute;top:30px;right:84px;width:284px;padding:5px;border-radius:10px;font-size:13px;color:var(--ink);
+    background:rgba(250,250,252,.97);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);
+    box-shadow:0 14px 44px rgba(0,0,0,.30),0 0 0 .5px rgba(0,0,0,.12)}
+  .dd-head{padding:7px 10px 7px}
+  .dd-title{display:flex;align-items:center;justify-content:space-between}
+  .dd-title .name{font-size:12.5px;font-weight:650}
+  .dd-title .live{font-size:11px;color:var(--sub);display:flex;align-items:center;gap:5px}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .dot.g{background:var(--green)} .dot.a{background:var(--amber)} .dot.r{background:var(--red)}
+  .dd-perm{margin-top:5px;font-size:11px;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .dd-perm .ok{color:#1a7f37}
+  .dd-perm .bad{color:var(--amber);font-weight:600}
+  .dd-sep{height:1px;background:var(--line);margin:5px 10px}
+  .dd-item{display:flex;align-items:center;height:24px;padding:0 10px 0 4px;border-radius:5px;gap:8px;white-space:nowrap}
+  .dd-item .ck{width:16px;text-align:center;font-weight:700;font-size:12px;flex:none}
+  .dd-item .k{margin-left:auto;font-size:12px;color:var(--ter)}
+  .dd-item.hov{background:var(--blue);color:#fff}
+  .dd-item.hov .k{color:rgba(255,255,255,.82)}
+
+  /* ---------- 悬浮窗 ---------- */
+  .floats{display:flex;gap:34px;align-items:center;flex-wrap:wrap}
+  .float{position:relative;width:172px;height:104px;border-radius:14px;background:#fff;flex:none;
+    box-shadow:0 12px 32px rgba(0,0,0,.20),0 0 0 .5px rgba(0,0,0,.12);
+    display:flex;flex-direction:column;align-items:center;padding:11px 12px 12px}
+  .fclose{position:absolute;left:10px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+  .fsrc{position:absolute;right:11px;top:8px;font-size:10.5px;font-weight:650;padding:2px 8px;border-radius:999px;letter-spacing:.2px}
+  .fsrc.im{background:#e8f1ff;color:#0a6cff}
+  .fsrc.mail{background:#ffeadb;color:#c25a00}
+  .fsrc.note{background:#ececf0;color:#3a3a3c}
+  .fcode{margin-top:15px;font-size:28px;font-weight:700;letter-spacing:1.5px;font-variant-numeric:tabular-nums;line-height:1.15}
+  .fhint{font-size:10px;color:var(--ter);margin-top:2px}
+  .fbtns{margin-top:auto;display:flex;gap:5px;width:100%}
+  .fbtn{flex:1;height:26px;border-radius:7px;border:1px solid #d1d1d6;background:#f7f7f9;font-size:12px;font-weight:550;
+    display:flex;align-items:center;justify-content:center;gap:4px;color:#1d1d1f;white-space:nowrap}
+  .fbtn svg{width:12px;height:12px}
+  .fbtn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+
+  /* ---------- ② 设置窗口 ---------- */
+  .settings{width:520px;max-width:100%;border-radius:12px;overflow:hidden;background:#fff;flex:none;
+    box-shadow:0 16px 46px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.12)}
+  .stbar{position:relative;height:40px;display:flex;align-items:center;padding:0 14px;background:#f6f6f8;border-bottom:1px solid var(--line)}
+  .lights{display:flex;gap:8px}
+  .light{width:12px;height:12px;border-radius:50%}
+  .lt-r{background:#ff5f57}.lt-y{background:#febc2e}.lt-g{background:#28c840}
+  .sttl{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:650;pointer-events:none}
+  .sbody{padding:14px 16px 6px;display:flex;flex-direction:column;gap:12px}
+  .group{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+  .gt{font-size:11.5px;color:var(--sub);padding:9px 14px 3px;font-weight:600;background:#fafafc}
+  .srow{display:flex;align-items:flex-start;gap:10px;padding:7px 14px;border-top:1px solid #f1f1f3}
+  .srow.nb{border-top:none}
+  .srow .txt{flex:1;min-width:0}
+  .srow .lab{font-size:13px;line-height:1.35}
+  .srow .desc{font-size:11.5px;color:var(--ter);margin-top:1px}
+  .srow .desc .ok{color:#1a7f37;font-weight:600}
+  .switch{flex:none;width:34px;height:20px;border-radius:20px;background:#e5e5ea;position:relative;margin-top:1px}
+  .switch.on{background:#34c759}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .switch.on::after{left:16px}
+  .inlinerow{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;border-top:1px solid #f1f1f3;gap:10px}
+  .inlinerow .lab{font-size:13px}
+  .select{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;border:1px solid #d1d1d6;background:#fff;
+    border-radius:6px;padding:3px 9px;min-width:120px;justify-content:space-between;color:#1d1d1f}
+  .select .cv{color:var(--ter);font-size:10px}
+  .ffoot{font-size:11.5px;color:var(--ter);padding:1px 14px 9px;line-height:1.5}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:3px}
+  .chip{font-size:12px;padding:3px 8px;border-radius:6px;background:#ececf0;color:var(--ink)}
+  .addrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .addin{flex:1;font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid #d1d1d6;background:#fff;color:var(--ter)}
+  .ghost{font-size:11.5px;padding:3px 9px;border-radius:6px;border:1px solid #d1d1d6;background:#fff;color:var(--ink);white-space:nowrap}
+  .regexrow{display:flex;gap:8px;align-items:center;margin-top:4px}
+  .regex{flex:1;font-family:var(--mono);font-size:11.5px;padding:5px 8px;border-radius:6px;border:1px solid #d1d1d6;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .linkbtn{font-size:12px;color:var(--blue);white-space:nowrap;background:none;border:none;padding:0}
+  .tester{display:flex;gap:8px;align-items:center;margin-top:5px}
+  .tester .tin{flex:1;font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid #d1d1d6;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3a3a3c}
+  .tbtn{font-size:12px;font-weight:600;padding:5px 10px;border-radius:6px;background:var(--blue);color:#fff;border:none;white-space:nowrap}
+  .tres{font-size:12px;font-weight:650;color:#1a7f37;background:#e7f6ec;padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .permline{display:flex;align-items:center;gap:8px;padding:8px 14px 10px;font-size:12px;color:var(--sub);flex-wrap:wrap;border-top:1px solid #f1f1f3}
+  .permline .ok{color:#1a7f37}
+  .permline .bad{color:var(--amber);font-weight:600}
+  .sfoot{display:flex;align-items:center;justify-content:flex-end;gap:8px;
+    border-top:1px solid var(--line);background:#fafafc;padding:8px 14px;font-size:11.5px;color:var(--sub)}
+
+  /* ---------- ④ 权限弹窗 ---------- */
+  .alerts{display:flex;gap:28px;flex-wrap:wrap}
+  .alert{width:400px;max-width:100%;border-radius:14px;background:#f5f5f7;padding:22px 24px 16px;text-align:center;
+    box-shadow:0 16px 46px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.12)}
+  .alico{width:60px;height:60px;border-radius:13px;margin:0 auto 10px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  .altitle{font-size:15px;font-weight:700;margin-bottom:5px}
+  .albody{font-size:12.5px;color:#3a3a3c;line-height:1.55;margin:0 auto 14px;max-width:320px}
+  .albtns{display:flex;justify-content:flex-end;gap:8px}
+  .albtn{font-size:12.5px;padding:5px 16px;border-radius:7px;border:1px solid #c7c7cc;background:#fff;color:#1d1d1f}
+  .albtn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+
+  footer.pf{margin-top:6px;font-size:12px;color:var(--ter);text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="ph">
+    <div class="hd">
+      <img class="hico" src="data:image/jpeg;base64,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" alt="码上 图标">
+      <div>
+        <h1>码上 · MessAuto Next · 独立版 UI 草图</h1>
+        <p>2026-12-24 · 验收标准：实现界面需与本草图逐项一致（结构 / 行数 / 控件文字 / 相对位置）</p>
+      </div>
+    </div>
+    <span class="chip-tbd">待哥拍板</span>
+  </header>
+
+  <!-- ============ ① 菜单栏 + 下拉菜单 ============ -->
+  <section class="block">
+    <div class="bhead"><span class="bnum">1</span><h2>菜单栏图标 + 下拉菜单</h2><span class="tech">NSStatusItem + NSMenu</span></div>
+    <div class="mrow">
+      <div class="desktop">
+        <div class="menubar">
+          <div class="mbl">
+            <span class="apple"></span><b>访达</b><span>文件</span><span>编辑</span><span>显示</span><span>前往</span><span>窗口</span><span>帮助</span>
+          </div>
+          <div class="mbr">
+            <span class="mb-bat"></span>
+            <span class="mb-wifi"></span>
+            <span class="mb-ico active" title="码上">
+              <svg viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="#000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1.7" y="4.5" width="14.6" height="9.6" rx="2.2"/><path d="M3.6 6.5 L9 10.3 L14.4 6.5"/>
+              </svg>
+            </span>
+            <span>12月24日 周四 12:50</span>
+          </div>
+        </div>
+
+        <div class="dropdown">
+          <div class="dd-head">
+            <div class="dd-title">
+              <span class="name">码上</span>
+              <span class="live"><i class="dot g"></i>监听中</span>
+            </div>
+            <div class="dd-perm"><span class="ok">完全磁盘访问 ✓</span><span>·</span><span class="ok">辅助功能 ✓</span></div>
+          </div>
+          <div class="dd-sep"></div>
+          <div class="dd-item"><span class="ck">✓</span>自动粘贴</div>
+          <div class="dd-item"><span class="ck"></span>自动回车</div>
+          <div class="dd-item"><span class="ck"></span>直接输入（不占用剪贴板）</div>
+          <div class="dd-item"><span class="ck">✓</span>悬浮窗</div>
+          <div class="dd-sep"></div>
+          <div class="dd-item"><span class="ck">✓</span>监听信息</div>
+          <div class="dd-item"><span class="ck">✓</span>监听邮件</div>
+          <div class="dd-item"><span class="ck">✓</span>监听通知</div>
+          <div class="dd-sep"></div>
+          <div class="dd-item"><span class="ck"></span>登录时启动</div>
+          <div class="dd-sep"></div>
+          <div class="dd-item hov"><span class="ck"></span>设置…<span class="k">⌘,</span></div>
+          <div class="dd-item"><span class="ck"></span>打开配置文件</div>
+          <div class="dd-item"><span class="ck"></span>打开日志</div>
+          <div class="dd-sep"></div>
+          <div class="dd-item"><span class="ck"></span>检查更新…</div>
+          <div class="dd-item"><span class="ck"></span>隐藏图标（重启恢复）</div>
+          <div class="dd-sep"></div>
+          <div class="dd-item"><span class="ck"></span>退出码上<span class="k">⌘Q</span></div>
+        </div>
+      </div>
+
+      <ol class="notes">
+        <li data-n="1"><b>菜单栏图标</b>：信封 template 图标（<code>MenuBarIconTemplate.png</code> 18pt），随菜单栏深浅色自动反色。</li>
+        <li data-n="2"><b>状态头</b>：左「码上」，右「● 监听中」（监听项全关显示「● 已暂停」灰点）；下一行权限徽标：两项都 ✓ 绿，缺项变琥珀色「⚠ 去授权…」可点击。</li>
+        <li data-n="3"><b>8 个开关分 3 组</b>：投递（自动粘贴 / 自动回车 / 直接输入 / 悬浮窗）· 监听（信息 / 邮件 / 通知）· 启动（登录时启动）。与设置窗、config.toml 双向同步，点击即时生效写盘。</li>
+        <li data-n="4"><b>设置…（⌘,）</b>打开独立设置窗（见 ②）；<b>打开配置文件</b> = 用默认 App 打开 <code>config.toml</code>；<b>打开日志</b> = 打开 <code>logs/app.log</code>。</li>
+        <li data-n="5"><b>检查更新…</b>：打开 GitHub Releases 页（v1 不做应用内自更新）。</li>
+        <li data-n="6"><b>隐藏图标（重启恢复）</b>：同上游 hide tray，重启 App 后恢复；<b>退出码上</b>停止监听并退出。</li>
+        <li data-n="7"><b>无总开关</b>：App 在跑 = 启用（独立版不需要插件版的「启用验证码提取」总开关）。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ② 悬浮窗 ============ -->
+  <section class="block">
+    <div class="bhead"><span class="bnum">2</span><h2>悬浮窗（三种来源变体）</h2><span class="tech">NSPanel · 172×104 pt · 进程内单例 · level .popUpMenu</span></div>
+    <div class="mrow">
+      <div class="floats">
+        <div class="float">
+          <div class="fclose"></div>
+          <span class="fsrc im">iMessage</span>
+          <div class="fcode">724818</div>
+          <div class="fhint">点验证码直接输入，或复制后粘贴</div>
+          <div class="fbtns">
+            <div class="fbtn pri"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/></svg>复制</div>
+          </div>
+        </div>
+        <div class="float">
+          <div class="fclose"></div>
+          <span class="fsrc mail">Mail</span>
+          <div class="fcode">134560</div>
+          <div class="fhint">点验证码直接输入，或复制后粘贴</div>
+          <div class="fbtns">
+            <div class="fbtn pri"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/></svg>复制</div>
+          </div>
+        </div>
+        <div class="float">
+          <div class="fclose"></div>
+          <span class="fsrc note">通知</span>
+          <div class="fcode">482615</div>
+          <div class="fhint">点验证码直接输入，或复制后粘贴</div>
+          <div class="fbtns">
+            <div class="fbtn pri"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/></svg>复制</div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="notes">
+        <li data-n="1"><b>无边框悬浮 NSPanel</b>（nonactivating，不抢焦点），出现在鼠标光标附近，贴边翻转内收不出屏。</li>
+        <li data-n="2"><b>来源徽标</b>：iMessage 蓝 / Mail 橙 / 通知灰；不加「来自 …」重复行。</li>
+        <li data-n="3"><b>点验证码大字</b> = 逐字直接输入（不占用剪贴板；「自动回车」开则随后按 Return）；单按钮<b>复制</b> = 写剪贴板并关闭。</li>
+        <li data-n="4"><b>非 key 面板</b>：<code>canBecomeKey=false</code> + 首击不丢（FirstMouseHostingView）→ 点击不激活码上、直输落到用户原输入框。</li>
+        <li data-n="5"><b>单例</b>：新码原地替换并重定位，不叠窗；左上红点关闭；10 分钟自动关。</li>
+        <li data-n="6"><b>--test</b>：命令行模式依次弹 123456 / 654321 供本机验证。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ③ 设置窗口 ============ -->
+  <section class="block">
+    <div class="bhead"><span class="bnum">3</span><h2>设置窗口</h2><span class="tech">SwiftUI Form · 520 宽 · 读写 config.toml</span></div>
+    <div class="mrow">
+      <div class="settings">
+        <div class="stbar">
+          <div class="lights"><span class="light lt-r"></span><span class="light lt-y"></span><span class="light lt-g"></span></div>
+          <div class="sttl">码上 设置</div>
+        </div>
+        <div class="sbody">
+
+          <div class="group">
+            <div class="gt">投递</div>
+            <div class="srow nb">
+              <div class="txt"><div class="lab">自动粘贴</div><div class="desc">检测到验证码后自动按 ⌘V 粘贴</div></div>
+              <span class="switch on"></span>
+            </div>
+            <div class="srow">
+              <div class="txt"><div class="lab">自动回车</div><div class="desc">粘贴或输入后自动按 Return</div></div>
+              <span class="switch"></span>
+            </div>
+            <div class="srow">
+              <div class="txt"><div class="lab">直接输入</div><div class="desc">逐字键入验证码，不占用剪贴板</div></div>
+              <span class="switch"></span>
+            </div>
+            <div class="srow">
+              <div class="txt"><div class="lab">悬浮窗</div><div class="desc">在光标旁弹出验证码小窗（开启时不自动粘贴）</div></div>
+              <span class="switch on"></span>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="gt">监听</div>
+            <div class="srow nb">
+              <div class="txt"><div class="lab">监听信息</div><div class="desc">监控「信息」(Messages)</div></div>
+              <span class="switch on"></span>
+            </div>
+            <div class="srow">
+              <div class="txt"><div class="lab">监听邮件</div><div class="desc">监控「邮件」(Mail)</div></div>
+              <span class="switch on"></span>
+            </div>
+            <div class="srow">
+              <div class="txt"><div class="lab">监听通知</div><div class="desc">监控系统通知（其他邮箱 / 聊天 App 里的验证码）</div></div>
+              <span class="switch on"></span>
+            </div>
+            <div class="ffoot">邮件类来源读本地缓存、通知源读系统通知中心库（同样需完全磁盘访问）；信息 / 邮件自己的通知自动跳过，避免重复。</div>
+          </div>
+
+          <div class="group">
+            <div class="gt">启动与语言</div>
+            <div class="srow nb">
+              <div class="txt"><div class="lab">登录时启动</div><div class="desc">开机自动运行（SMAppService）</div></div>
+              <span class="switch"></span>
+            </div>
+            <div class="inlinerow">
+              <span class="lab">语言</span>
+              <span class="select"><span>跟随系统</span><span class="cv">▾</span></span>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="gt">识别规则</div>
+            <div class="srow nb">
+              <div class="txt">
+                <div class="lab" style="font-size:12.5px">关键词（触发词）</div>
+                <div class="chips">
+                  <span class="chip">验证码</span><span class="chip">动态密码</span><span class="chip">验证</span><span class="chip">代码</span>
+                  <span class="chip">verification code</span><span class="chip">captcha code</span><span class="chip">verification</span>
+                  <span class="chip">captcha</span><span class="chip">code</span><span class="chip">인증</span>
+                </div>
+                <div class="addrow">
+                  <div class="addin">添加关键词…</div>
+                  <button class="ghost" type="button">添加</button>
+                </div>
+              </div>
+            </div>
+            <div class="srow">
+              <div class="txt">
+                <div class="lab" style="font-size:12.5px">验证码正则</div>
+                <div class="regexrow">
+                  <div class="regex">(?=[a-zA-Z0-9-]*[0-9])[a-zA-Z0-9-]{4,8}</div>
+                  <button class="linkbtn" type="button">恢复默认</button>
+                </div>
+              </div>
+            </div>
+            <div class="srow">
+              <div class="txt">
+                <div class="lab" style="font-size:12.5px;margin-bottom:2px">试一下</div>
+                <div class="tester">
+                  <div class="tin">【腾讯云】验证码：134560，5分钟内有效，请勿泄漏</div>
+                  <button class="tbtn" type="button">试一下</button>
+                  <span class="tres">→ 134560</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="srow nb">
+              <div class="txt">
+                <div class="lab" style="font-size:12.5px">自检</div>
+                <div class="desc"><span class="ok">信息库 ✓</span> · <span class="ok">邮件目录 V10 ✓</span> · <span class="ok">通知库 ✓</span> · <span class="ok">最近读取 2 分钟前</span></div>
+              </div>
+              <span class="ghost">刷新</span>
+            </div>
+            <div class="permline">
+              <span><span class="ok">完全磁盘访问 ✓</span> · <span class="ok">辅助功能 ✓</span></span>
+              <span style="flex:1"></span>
+              <span class="ghost">系统设置…</span>
+            </div>
+          </div>
+
+        </div>
+        <div class="sfoot"><span class="ghost">打开日志</span><span class="ghost">打开配置文件</span></div>
+      </div>
+
+      <ol class="notes">
+        <li data-n="1"><b>独立设置窗</b>（520 宽，SwiftUI Form）：菜单「设置…」或 ⌘, 打开；关窗不退出 App。</li>
+        <li data-n="2"><b>唯一数据源</b> <code>~/Library/Application Support/messauto/config.toml</code>（与上游同路径同字段，新增 <code>listen_notifications</code>）；改动立即写盘，无「保存」按钮。</li>
+        <li data-n="3"><b>无总开关</b>：独立版 App 在运行即启用，退出即停止监听（与插件版的「启用验证码提取」总开关不同）。</li>
+        <li data-n="4"><b>监听三项</b>：信息 / 邮件 / 通知；页脚文案按草图长文案。</li>
+        <li data-n="5"><b>识别规则</b>：关键词流式 chips（不截断长词）+「添加关键词」输入框与「添加」按钮一行；正则可编辑 + 恢复默认；「试一下」成功时同时弹一次悬浮窗预览（来源 测试）。</li>
+        <li data-n="6"><b>自检行 + 权限行</b>：信息库（能否打开 chat.db）· 邮件目录（探测到的 V 目录名）· 通知库 · 最近读取（从未显示「—」）；「刷新」重测；缺权限琥珀色显示原因。</li>
+        <li data-n="7"><b>语言下拉</b>：跟随系统 / 简体中文 / English（菜单、设置、提示一起切换）；底部「打开日志」「打开配置文件」同菜单入口。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ④ 权限引导弹窗 ============ -->
+  <section class="block">
+    <div class="bhead"><span class="bnum">4</span><h2>权限引导弹窗</h2><span class="tech">NSAlert · 后台检测不阻塞</span></div>
+    <div class="alerts">
+      <div class="alert">
+        <img class="alico" src="data:image/jpeg;base64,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" alt="码上">
+        <div class="altitle">需要完全磁盘访问权限</div>
+        <div class="albody">码上需要读取「信息」「邮件」与通知中心库来提取验证码。请在 系统设置 → 隐私与安全性 → 完全磁盘访问权限 中勾选「码上」。</div>
+        <div class="albtns"><button class="albtn" type="button">稍后</button><button class="albtn pri" type="button">打开系统设置</button></div>
+      </div>
+      <div class="alert">
+        <img class="alico" src="data:image/jpeg;base64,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" alt="码上">
+        <div class="altitle">需要辅助功能权限</div>
+        <div class="albody">码上需要「辅助功能」权限来把验证码自动填入输入框。请在 系统设置 → 隐私与安全性 → 辅助功能 中勾选「码上」。</div>
+        <div class="albtns"><button class="albtn" type="button">稍后</button><button class="albtn pri" type="button">打开系统设置</button></div>
+      </div>
+    </div>
+
+    <ol class="notes" style="margin-top:16px;flex:initial;max-width:780px">
+      <li data-n="1"><b>启动时后台检测</b>：FDA 探测 = 试开 chat.db；辅助功能 = <code>AXIsProcessTrusted()</code>；缺哪个弹哪个，不阻塞主流程。</li>
+      <li data-n="2"><b>打开系统设置</b>：深链 <code>Privacy_AllFiles</code> / <code>Privacy_Accessibility</code>；「稍后」关闭，菜单状态头 + 自检行持续提醒。</li>
+      <li data-n="3"><b>首次授权后</b>：建议退出重开一次；重新签名会让 FDA 授权失效（需在系统设置里删掉条目重加）。</li>
+    </ol>
+  </section>
+
+  <footer class="pf">码上 · MessAuto Next · 独立版 UI 草图 · 拍板后按此稿实现，验收逐项核对</footer>
+</div>
+</body>
+</html>

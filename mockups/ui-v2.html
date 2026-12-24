@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>檐雀插件版 · 验证码 UI 草图 v2</title>
+<style>
+  :root{
+    --ink:#1d1d1f; --sub:#6e6e73; --ter:#8e8e93; --line:#e5e5ea; --panel:#fff;
+    --blue:#0a84ff; --green:#28a745; --amber:#d97706; --red:#ff3b30;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Monaco,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#f5f5f7;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .page{max-width:1080px;margin:0 auto;padding:28px 24px 90px}
+
+  header.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:22px}
+  header.ph h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.2px}
+  header.ph p{margin:6px 0 0;font-size:13px;color:var(--sub)}
+  .chip-tbd{flex:none;font-size:12px;font-weight:600;color:#92400e;background:#fef3c7;border:1px solid #fde68a;padding:4px 10px;border-radius:999px}
+
+  .block{background:var(--panel);border-radius:16px;padding:22px 24px;margin-bottom:22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06)}
+  .bhead{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .bnum{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .bhead h2{margin:0;font-size:17px;font-weight:650}
+  .bhead .tech{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ter)}
+  .mrow{display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}
+  .notes{flex:1 1 290px;min-width:260px;margin:0;padding:0;list-style:none;font-size:12.5px;color:#3a3a3c;line-height:1.65}
+  .notes li{position:relative;padding-left:22px;margin-bottom:9px}
+  .notes li::before{content:attr(data-n);position:absolute;left:0;top:1px;width:16px;height:16px;border-radius:50%;background:#eef0f4;color:#3a3a3c;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .notes b{font-weight:600}
+  .notes code{font-family:var(--mono);font-size:11.5px;background:#f0f0f3;padding:1px 5px;border-radius:4px}
+
+  /* ---------- 设置窗口（檐雀 Settings 风格） ---------- */
+  .settings{width:720px;max-width:100%;border-radius:12px;overflow:hidden;background:#fff;flex:none;
+    box-shadow:0 16px 46px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.12)}
+  .stbar{position:relative;height:40px;display:flex;align-items:center;padding:0 14px;background:#f6f6f8;border-bottom:1px solid var(--line)}
+  .lights{display:flex;gap:8px}
+  .light{width:12px;height:12px;border-radius:50%}
+  .lt-r{background:#ff5f57}.lt-y{background:#febc2e}.lt-g{background:#28c840}
+  .sttl{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:650;pointer-events:none}
+  .slayout{display:flex;align-items:stretch}
+  .sside{width:178px;flex:none;background:#f3f3f5;border-right:1px solid var(--line);padding:8px 6px 12px;font-size:12.5px}
+  .sgrp{font-size:10.5px;font-weight:650;color:var(--ter);padding:10px 8px 3px;letter-spacing:.3px}
+  .sitem{height:25px;display:flex;align-items:center;gap:7px;padding:0 8px;border-radius:6px;color:var(--ink);white-space:nowrap}
+  .sitem.sel{background:#dfe3ea;font-weight:650}
+  .sitem .ic{width:15px;text-align:center;font-size:11px;color:var(--sub)}
+  .sitem .newtag{font-size:9.5px;font-weight:700;color:#fff;background:#34c759;border-radius:4px;padding:0 4px;margin-left:auto}
+  .smain{flex:1;min-width:0;padding:14px 18px 18px}
+  .smain h2{margin:2px 0 12px;font-size:17px;font-weight:700}
+  .fsec{border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:12px;overflow:hidden}
+  .fsec-h{font-size:11.5px;color:var(--sub);padding:9px 14px 3px;font-weight:600}
+  .fsec-h:first-child{background:#fafafc}
+  .frow{display:flex;align-items:flex-start;gap:10px;padding:7px 14px;border-top:1px solid #f1f1f3}
+  .frow.nb{border-top:none}
+  .frow .txt{flex:1;min-width:0}
+  .frow .lab{font-size:13px;line-height:1.35}
+  .frow .desc{font-size:11.5px;color:var(--ter);margin-top:1px}
+  .frow .desc .ok{color:#1a7f37;font-weight:600}
+  .ffoot{font-size:11.5px;color:var(--ter);padding:1px 14px 10px;line-height:1.5}
+  .switch{flex:none;width:34px;height:20px;border-radius:20px;background:#e5e5ea;position:relative;margin-top:1px}
+  .switch.on{background:#34c759}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .switch.on::after{left:16px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:3px}
+  .chip{font-size:12px;padding:3px 8px;border-radius:6px;background:#ececf0;color:var(--ink)}
+  .chip.add{background:#fff;border:1px dashed #c7c7cc;color:var(--ter)}
+  .regexrow{display:flex;gap:8px;align-items:center;margin-top:4px}
+  .regex{flex:1;font-family:var(--mono);font-size:11.5px;padding:5px 8px;border-radius:6px;border:1px solid #d1d1d6;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .linkbtn{font-size:12px;color:var(--blue);white-space:nowrap;background:none;border:none;padding:0}
+  .tester{display:flex;gap:8px;align-items:center;margin-top:5px}
+  .tester .tin{flex:1;font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid #d1d1d6;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3a3a3c}
+  .tbtn{font-size:12px;font-weight:600;padding:5px 10px;border-radius:6px;background:var(--blue);color:#fff;border:none;white-space:nowrap}
+  .tres{font-size:12px;font-weight:650;color:#1a7f37;background:#e7f6ec;padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .permline{display:flex;align-items:center;gap:8px;padding:8px 14px 10px;font-size:12px;color:var(--sub);flex-wrap:wrap}
+  .permline .ok{color:#1a7f37}
+  .permline .bad{color:var(--amber);font-weight:600}
+  .ghost{font-size:11.5px;padding:3px 9px;border-radius:6px;border:1px solid #d1d1d6;background:#fff;color:var(--ink)}
+
+  /* 权限中心行 */
+  .prow{display:flex;align-items:center;gap:10px;padding:7px 14px;border-top:1px solid #f1f1f3}
+  .prow .pic{width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:var(--sub);flex:none}
+  .prow .pic svg{width:16px;height:16px}
+  .prow .ptxt{flex:1;min-width:0}
+  .prow .pt{font-size:13px}
+  .prow .pd{font-size:11.5px;color:var(--ter)}
+  .prow.muted{opacity:.45}
+  .pbadge{font-size:11px;font-weight:600;white-space:nowrap}
+  .pbadge.ok{color:#1a7f37}
+  .pbadge.no{color:var(--ter)}
+  .pbtn{font-size:11.5px;padding:3px 9px;border-radius:6px;border:1px solid #d1d1d6;background:#fff;color:var(--ink);white-space:nowrap}
+  .pbtn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+  .tag-new{font-size:9.5px;font-weight:700;color:#fff;background:#34c759;border-radius:4px;padding:1px 5px;margin-left:5px;vertical-align:1px}
+  .prow.hl{background:#f6fbff}
+
+  /* ---------- 悬浮窗 ---------- */
+  .frow{display:flex;gap:34px;align-items:center;flex-wrap:wrap}
+  .float{position:relative;width:172px;height:104px;border-radius:14px;background:#fff;flex:none;
+    box-shadow:0 12px 32px rgba(0,0,0,.20),0 0 0 .5px rgba(0,0,0,.12);
+    display:flex;flex-direction:column;align-items:center;padding:11px 12px 12px}
+  .fclose{position:absolute;left:10px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+  .fsrc{position:absolute;right:11px;top:8px;font-size:10.5px;font-weight:650;padding:2px 8px;border-radius:999px;letter-spacing:.2px}
+  .fsrc.im{background:#e8f1ff;color:#0a6cff}
+  .fsrc.mail{background:#ffeadb;color:#c25a00}
+  .fcode{margin-top:15px;font-size:28px;font-weight:700;letter-spacing:1.5px;font-variant-numeric:tabular-nums;line-height:1.15}
+  .ffrom{font-size:10.5px;color:var(--ter);margin-top:1px}
+  .fhint{font-size:10px;color:var(--ter);margin-top:2px}
+  .fbtns{margin-top:auto;display:flex;gap:5px;width:100%}
+  .fbtn{flex:1;height:26px;border-radius:7px;border:1px solid #d1d1d6;background:#f7f7f9;font-size:12px;font-weight:550;
+    display:flex;align-items:center;justify-content:center;gap:4px;color:#1d1d1f;white-space:nowrap}
+  .fbtn svg{width:12px;height:12px}
+  .fbtn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+
+  footer.pf{margin-top:6px;font-size:12px;color:var(--ter);text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="ph">
+    <div>
+      <h1>檐雀插件版 · 验证码 UI 草图 v2</h1>
+      <p>2026-12-24 · 只做檐雀插件：无独立菜单栏 / 无独立设置窗；设置进檐雀设置侧栏，权限进檐雀权限中心</p>
+    </div>
+    <span class="chip-tbd">待哥拍板</span>
+  </header>
+
+  <!-- ============ ① 檐雀设置 → 工具 → 验证码 ============ -->
+  <section class="block">
+    <div class="bhead"><span class="bnum">1</span><h2>檐雀 设置 → 工具 → 验证码</h2><span class="tech">SwiftUI Form · 同 ClipboardSettings 风格</span></div>
+    <div class="mrow">
+      <div class="settings">
+        <div class="stbar">
+          <div class="lights"><span class="light lt-r"></span><span class="light lt-y"></span><span class="light lt-g"></span></div>
+          <div class="sttl">设置</div>
+        </div>
+        <div class="slayout">
+          <div class="sside">
+            <div class="sitem"><span class="ic">⚙</span>通用</div>
+            <div class="sitem"><span class="ic">◐</span>外观</div>
+            <div class="sitem"><span class="ic">⋯</span>高级</div>
+            <div class="sgrp">Notch</div>
+            <div class="sitem"><span class="ic">▭</span>HUD</div>
+            <div class="sitem"><span class="ic">▮</span>电池</div>
+            <div class="sgrp">Content</div>
+            <div class="sitem"><span class="ic">♪</span>媒体</div>
+            <div class="sitem"><span class="ic">≡</span>歌词</div>
+            <div class="sitem"><span class="ic">▦</span>日历</div>
+            <div class="sgrp">Tools</div>
+            <div class="sitem"><span class="ic">▤</span>文件架</div>
+            <div class="sitem"><span class="ic">▣</span>剪贴板</div>
+            <div class="sitem"><span class="ic">☑</span>待办</div>
+            <div class="sitem"><span class="ic">✎</span>笔记</div>
+            <div class="sitem sel"><span class="ic">✦</span>验证码<span class="newtag">新</span></div>
+            <div class="sgrp">Connect</div>
+            <div class="sitem"><span class="ic">⇄</span>互传</div>
+            <div class="sitem"><span class="ic">▷</span>投屏</div>
+            <div class="sgrp">System</div>
+            <div class="sitem"><span class="ic">⌘</span>快捷方式</div>
+            <div class="sitem"><span class="ic">🛡</span>权限</div>
+            <div class="sgrp"></div>
+            <div class="sitem"><span class="ic">ⓘ</span>关于</div>
+          </div>
+
+          <div class="smain">
+            <h2>验证码</h2>
+
+            <div class="fsec">
+              <div class="fsec-h">功能</div>
+              <div class="frow nb">
+                <div class="txt"><div class="lab">启用验证码提取</div><div class="desc">监听「信息」与「邮件」里到达的验证码</div></div>
+                <span class="switch on"></span>
+              </div>
+              <div class="ffoot">需要「完全磁盘访问」读取信息库与邮件，以及「辅助功能」自动填入。</div>
+            </div>
+
+            <div class="fsec">
+              <div class="fsec-h">投递</div>
+              <div class="frow">
+                <div class="txt"><div class="lab">自动粘贴</div><div class="desc">检测到验证码后自动按 ⌘V 粘贴</div></div>
+                <span class="switch on"></span>
+              </div>
+              <div class="frow">
+                <div class="txt"><div class="lab">自动回车</div><div class="desc">粘贴或输入后自动按 Return</div></div>
+                <span class="switch"></span>
+              </div>
+              <div class="frow">
+                <div class="txt"><div class="lab">直接输入</div><div class="desc">逐字键入验证码，不占用剪贴板</div></div>
+                <span class="switch"></span>
+              </div>
+              <div class="frow">
+                <div class="txt"><div class="lab">悬浮窗</div><div class="desc">在光标旁弹出验证码小窗（开启时不自动粘贴）</div></div>
+                <span class="switch on"></span>
+              </div>
+            </div>
+
+            <div class="fsec">
+              <div class="fsec-h">监听</div>
+              <div class="frow">
+                <div class="txt"><div class="lab">监听短信</div><div class="desc">监控「信息」(Messages)</div></div>
+                <span class="switch on"></span>
+              </div>
+              <div class="frow">
+                <div class="txt"><div class="lab">监听邮件</div><div class="desc">监控「邮件」(Mail)</div></div>
+                <span class="switch on"></span>
+              </div>
+              <div class="frow">
+                <div class="txt"><div class="lab">监听通知</div><div class="desc">监控系统通知（其他邮箱 / 聊天 App 里的验证码）</div></div>
+                <span class="switch on"></span>
+              </div>
+              <div class="ffoot">邮件类来源读本地缓存、通知源读系统通知中心库（同样需完全磁盘访问）；信息 / 邮件自己的通知自动跳过，避免重复。</div>
+            </div>
+
+            <div class="fsec">
+              <div class="fsec-h">识别规则</div>
+              <div class="frow nb">
+                <div class="txt">
+                  <div class="lab" style="font-size:12.5px">关键词（触发词）</div>
+                  <div class="chips">
+                    <span class="chip">验证码</span><span class="chip">动态密码</span><span class="chip">验证</span><span class="chip">代码</span>
+                    <span class="chip">verification code</span><span class="chip">captcha code</span><span class="chip">verification</span>
+                    <span class="chip">captcha</span><span class="chip">code</span><span class="chip">인증</span><span class="chip add">+ 添加</span>
+                  </div>
+                </div>
+              </div>
+              <div class="frow">
+                <div class="txt">
+                  <div class="lab" style="font-size:12.5px">验证码正则</div>
+                  <div class="regexrow">
+                    <div class="regex">(?=[a-zA-Z0-9-]*[0-9])[a-zA-Z0-9-]{4,8}</div>
+                    <button class="linkbtn" type="button">恢复默认</button>
+                  </div>
+                </div>
+              </div>
+              <div class="frow">
+                <div class="txt">
+                  <div class="lab" style="font-size:12.5px;margin-bottom:2px">试一下</div>
+                  <div class="tester">
+                    <div class="tin">【腾讯云】验证码：134560，5分钟内有效，请勿泄漏</div>
+                    <button class="tbtn" type="button">试一下</button>
+                    <span class="tres">→ 134560</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fsec" style="margin-bottom:0">
+              <div class="frow nb">
+                <div class="txt">
+                  <div class="lab" style="font-size:12.5px">自检</div>
+                  <div class="desc"><span class="ok">信息库 ✓</span> · <span class="ok">邮件目录 V10 ✓</span> · <span class="ok">通知库 ✓</span> · <span class="ok">最近读取 2 分钟前</span></div>
+                </div>
+                <span class="ghost">刷新</span>
+              </div>
+              <div class="permline">
+                <span><span class="ok">完全磁盘访问 ✓</span> · <span class="ok">辅助功能 ✓</span></span>
+                <span style="flex:1"></span>
+                <span class="ghost">权限中心…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="notes">
+        <li data-n="1"><b>入口</b>：檐雀 设置 → 侧栏「工具」区 → 验证码（排在「笔记」下面）；窗还是檐雀原来的侧栏 + Form 页（navigationTitle「验证码」）。</li>
+        <li data-n="2"><b>总开关</b>：默认关；关着不监听、不探测权限。打开后才启动 watcher 并提示授权。</li>
+        <li data-n="3"><b>投递四项</b>：语义同 v1 草图（自动粘贴 / 自动回车 / 直接输入 / 悬浮窗）。</li>
+        <li data-n="4"><b>监听三项</b>：订阅「信息」/「邮件」/「通知」。文件源和通知源都要「完全磁盘访问」。</li>
+        <li data-n="5"><b>识别规则</b>：关键词标签 + 可编辑正则 + 「试一下」即时测试（用当前规则对一条示例跑一次提取）。</li>
+        <li data-n="6"><b>底部权限行</b>：与檐雀权限中心同源；缺权限显示琥珀 ⚠，「权限中心…」跳到 设置 → 系统 → 权限。</li>
+        <li data-n="7"><b>文案</b>：全部进 <code>Localizable.xcstrings</code>（zh-Hans 必补）；动态文案走 L.t / PT.t。</li>
+        <li data-n="8"><b>自检行</b>：信息库（能否打开 chat.db）· 邮件目录（探测到的 V 目录名）· 通知库（通知中心库可读）· 最近读取（上次成功读到的时间，从未显示「—」）；「刷新」重测；任一 ✗ 琥珀色显示原因（macOS 升级后一眼定位）。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ② 悬浮窗 ============ -->
+  <section class="block">
+    <div class="bhead"><span class="bnum">2</span><h2>悬浮窗（与 v1 相同）</h2><span class="tech">NSPanel · 172×104 pt · 进程内单例 · level .popUpMenu</span></div>
+    <div class="mrow">
+      <div class="frow">
+        <div class="float">
+          <div class="fclose"></div>
+          <span class="fsrc im">iMessage</span>
+          <div class="fcode">724818</div>
+          <div class="fhint">点验证码直接输入，或复制后粘贴</div>
+          <div class="fbtns">
+            <div class="fbtn pri"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/></svg>复制</div>
+          </div>
+        </div>
+        <div class="float">
+          <div class="fclose"></div>
+          <span class="fsrc mail">Mail</span>
+          <div class="fcode">134560</div>
+          <div class="fhint">点验证码直接输入，或复制后粘贴</div>
+          <div class="fbtns">
+            <div class="fbtn pri"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/></svg>复制</div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="notes">
+        <li data-n="1"><b>无边框悬浮 NSPanel</b>（nonactivating，不抢焦点），出现在光标附近；<b>level 用 .popUpMenu</b> 避免被刘海窗（level 27）压住。</li>
+        <li data-n="2"><b>点验证码大字</b> = 逐字直接输入（不占用剪贴板）；单按钮：复制（粘贴、回车按钮已删）。</li>
+        <li data-n="3"><b>单例</b>：新码原地替换并重新定位；左上红点关闭；10 分钟自动关。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ③ 檐雀 权限中心 ============ -->
+  <section class="block">
+    <div class="bhead"><span class="bnum">3</span><h2>檐雀 设置 → 系统 → 权限：新增「完全磁盘访问」</h2><span class="tech">PermissionsCenter · PermKind.fullDiskAccess</span></div>
+    <div class="mrow">
+      <div class="settings" style="width:640px">
+        <div class="stbar">
+          <div class="lights"><span class="light lt-r"></span><span class="light lt-y"></span><span class="light lt-g"></span></div>
+          <div class="sttl">设置</div>
+        </div>
+        <div class="slayout">
+          <div class="sside">
+            <div class="sgrp" style="padding-top:4px">System</div>
+            <div class="sitem"><span class="ic">⌘</span>快捷方式</div>
+            <div class="sitem sel"><span class="ic">🛡</span>权限</div>
+            <div class="sgrp" style="padding-top:18px;color:#c7c7cc">… 其他页同上</div>
+          </div>
+          <div class="smain">
+            <h2>权限</h2>
+            <div class="fsec">
+              <div class="fsec-h">系统权限</div>
+              <div class="prow muted"><span class="pic">◷</span><div class="ptxt"><div class="pt">日历</div></div><span class="pbadge ok">已授权</span></div>
+              <div class="prow muted"><span class="pic">☑</span><div class="ptxt"><div class="pt">提醒事项</div></div><span class="pbadge ok">已授权</span></div>
+              <div class="prow muted"><span class="pic">◔</span><div class="ptxt"><div class="pt">通知</div></div><span class="pbadge ok">已授权</span></div>
+              <div class="prow muted"><span class="pic">⌂</span><div class="ptxt"><div class="pt">本地网络</div></div><span class="pbadge no">未知</span></div>
+              <div class="prow muted"><span class="pic">✎</span><div class="ptxt"><div class="pt">自动化</div></div><span class="pbadge ok">已授权</span></div>
+              <div class="prow">
+                <span class="pic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="3.5" r="1.8"/><path d="M3.5 7h9M8 5.5v4l2.8 4M8 9.5l-2.8 4"/></svg></span>
+                <div class="ptxt"><div class="pt">辅助功能</div><div class="pd">把验证码自动填入输入框</div></div>
+                <span class="pbadge ok">已授权</span>
+              </div>
+              <div class="prow hl">
+                <span class="pic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2" y="4.5" width="12" height="8" rx="2"/><circle cx="5" cy="8.5" r="0.9"/><path d="M8 8.5h3.5"/></svg></span>
+                <div class="ptxt"><div class="pt">完全磁盘访问<span class="tag-new">新增</span></div><div class="pd">读取「信息」与「邮件」，用于提取验证码</div></div>
+                <span class="pbadge no">未授权</span>
+                <span class="pbtn pri">去设置</span>
+              </div>
+            </div>
+            <div class="ffoot" style="padding-left:14px">「完全磁盘访问」由系统设置授予：点「去设置」跳 Privacy_AllFiles。</div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="notes">
+        <li data-n="1"><b>新增一项权限</b>：<code>PermKind</code> 加 <code>.fullDiskAccess</code>，检测 = 尝试打开 chat.db；深链 <code>Privacy_AllFiles</code>。</li>
+        <li data-n="2"><b>辅助功能</b>沿用檐雀现有那一项（自动填入需要）。</li>
+        <li data-n="3">授权后回到 设置 → 验证码 页，状态行变绿即可用。</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer class="pf">檐雀 · 验证码插件 UI 草图 v2 · 拍板后按此稿实现，验收逐项核对</footer>
+</div>
+</body>
+</html>

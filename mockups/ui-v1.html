@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MessAuto Swift · UI 草图 v1</title>
+<style>
+  :root{
+    --ink:#1d1d1f; --sub:#6e6e73; --ter:#8e8e93; --line:#e5e5ea; --panel:#fff;
+    --blue:#0a84ff; --green:#28a745; --amber:#d97706; --red:#ff3b30;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Monaco,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#f5f5f7;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .page{max-width:1080px;margin:0 auto;padding:28px 24px 90px}
+
+  header.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:22px}
+  header.ph h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.2px}
+  header.ph p{margin:6px 0 0;font-size:13px;color:var(--sub)}
+  .chip-tbd{flex:none;font-size:12px;font-weight:600;color:#92400e;background:#fef3c7;border:1px solid #fde68a;padding:4px 10px;border-radius:999px}
+
+  .block{background:var(--panel);border-radius:16px;padding:22px 24px;margin-bottom:22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06)}
+  .bhead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .bnum{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .bhead h2{margin:0;font-size:17px;font-weight:650}
+  .bhead .tech{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ter)}
+  .mrow{display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}
+  .notes{flex:1 1 300px;min-width:270px;margin:0;padding:0;list-style:none;font-size:12.5px;color:#3a3a3c;line-height:1.65}
+  .notes li{position:relative;padding-left:22px;margin-bottom:9px}
+  .notes li::before{content:attr(data-n);position:absolute;left:0;top:1px;width:16px;height:16px;border-radius:50%;background:#eef0f4;color:#3a3a3c;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .notes b{font-weight:600}
+  .notes code{font-family:var(--mono);font-size:11.5px;background:#f0f0f3;padding:1px 5px;border-radius:4px}
+
+  /* ---------- ① 桌面 + 菜单栏 + 下拉菜单 ---------- */
+  .desktop{position:relative;width:620px;max-width:100%;height:486px;border-radius:14px;overflow:hidden;
+    background:
+      radial-gradient(520px 320px at 12% 8%, rgba(255,255,255,.55), transparent 60%),
+      radial-gradient(420px 300px at 95% 100%, rgba(255,225,196,.75), transparent 62%),
+      linear-gradient(135deg,#78b3e6 0%, #a5cdf3 34%, #c9d7ee 55%, #e8c8d8 76%, #f4dcc6 100%);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+  .menubar{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px;color:#000;
+    background:rgba(255,255,255,.55);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5)}
+  .mbl,.mbr{display:flex;align-items:center;gap:14px;white-space:nowrap}
+  .mbl b{font-weight:700}
+  .apple{width:12px;height:14px;display:inline-block;background:#000;
+    -webkit-mask:radial-gradient(circle at 60% 88%, transparent 3.5px, #000 4px) center/100% 100% no-repeat;
+    mask:radial-gradient(circle at 60% 88%, transparent 3.5px, #000 4px) center/100% 100% no-repeat;
+    clip-path:path("M8.6 4.3c.6-.8 1-1.8.9-2.8-.9.1-1.9.6-2.5 1.4-.6.7-1 1.7-.9 2.7 1 0 1.9-.5 2.5-1.3zM9.5 5.6c-1.4-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.9-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.8 1.1 9 .8 1.1 1.7 2.3 2.9 2.2 1.1 0 1.6-.7 3-.7s1.8.7 3 .7c1.2 0 2-1.1 2.7-2.2.9-1.2 1.2-2.4 1.2-2.5 0 0-2.4-.9-2.4-3.6 0-2.3 1.8-3.3 1.9-3.4-1.1-1.6-2.7-1.7-3.5-1.7z")}
+  .mb-wifi{display:inline-block;width:14px;height:10px;border-radius:2px;background:linear-gradient(#000,#000) center bottom/100% 2px no-repeat}
+  .mb-bat{display:inline-block;width:22px;height:11px;border:1px solid rgba(0,0,0,.55);border-radius:3px;position:relative}
+  .mb-bat::after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:65%;background:#000;border-radius:1px}
+  .mb-ico{width:24px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:4px;position:relative}
+  .mb-ico.active{background:rgba(0,0,0,.16)}
+
+  .dropdown{position:absolute;top:30px;right:96px;width:264px;padding:5px;border-radius:10px;font-size:13px;color:var(--ink);
+    background:rgba(250,250,252,.97);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);
+    box-shadow:0 14px 44px rgba(0,0,0,.30),0 0 0 .5px rgba(0,0,0,.12)}
+  .dd-head{padding:7px 10px 7px}
+  .dd-title{display:flex;align-items:center;justify-content:space-between}
+  .dd-title .name{font-size:12.5px;font-weight:650}
+  .dd-title .live{font-size:11px;color:var(--sub);display:flex;align-items:center;gap:5px}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .dot.g{background:var(--green)} .dot.a{background:var(--amber)} .dot.r{background:var(--red)}
+  .dd-perm{margin-top:5px;font-size:11px;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .dd-perm .ok{color:#1a7f37}
+  .dd-perm .bad{color:var(--amber);font-weight:600}
+  .dd-sep{height:1px;background:var(--line);margin:5px 10px}
+  .dd-item{display:flex;align-items:center;height:24px;padding:0 10px 0 4px;border-radius:5px;gap:8px;white-space:nowrap}
+  .dd-item .ck{width:16px;text-align:center;font-weight:700;font-size:12px;flex:none}
+  .dd-item .k{margin-left:auto;font-size:12px;color:var(--ter)}
+  .dd-item.hov{background:var(--blue);color:#fff}
+  .dd-item.hov .k{color:rgba(255,255,255,.82)}
+  .dd-item .caret{margin-left:auto;color:var(--ter);font-size:10px}
+
+  /* ---------- ② 悬浮窗 ---------- */
+  .frow{display:flex;gap:34px;align-items:center;flex-wrap:wrap}
+  .float{position:relative;width:220px;height:150px;border-radius:14px;background:#fff;flex:none;
+    box-shadow:0 12px 32px rgba(0,0,0,.20),0 0 0 .5px rgba(0,0,0,.12);
+    display:flex;flex-direction:column;align-items:center;padding:11px 12px 12px}
+  .fclose{position:absolute;left:10px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+  .fsrc{position:absolute;right:11px;top:8px;font-size:10.5px;font-weight:650;padding:2px 8px;border-radius:999px;letter-spacing:.2px}
+  .fsrc.im{background:#e8f1ff;color:#0a6cff}
+  .fsrc.mail{background:#ffeadb;color:#c25a00}
+  .fcode{margin-top:19px;font-size:36px;font-weight:700;letter-spacing:1.5px;font-variant-numeric:tabular-nums;line-height:1.15}
+  .ffrom{font-size:10.5px;color:var(--ter);margin-top:1px}
+  .fhint{font-size:10.5px;color:var(--ter);margin-top:5px}
+  .fbtns{margin-top:auto;display:flex;gap:6px;width:100%}
+  .fbtn{flex:1;height:30px;border-radius:7px;border:1px solid #d1d1d6;background:#f7f7f9;font-size:12px;font-weight:550;
+    display:flex;align-items:center;justify-content:center;gap:4px;color:#1d1d1f;white-space:nowrap}
+  .fbtn svg{width:12px;height:12px}
+  .fbtn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+
+  /* ---------- ③ 设置窗口 ---------- */
+  .settings{width:520px;max-width:100%;border-radius:12px;overflow:hidden;background:#fff;flex:none;
+    box-shadow:0 16px 46px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.12)}
+  .stbar{position:relative;height:40px;display:flex;align-items:center;padding:0 14px;background:#f6f6f8;border-bottom:1px solid var(--line)}
+  .lights{display:flex;gap:8px}
+  .light{width:12px;height:12px;border-radius:50%}
+  .lt-r{background:#ff5f57}.lt-y{background:#febc2e}.lt-g{background:#28c840}
+  .sttl{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:650;pointer-events:none}
+  .sbody{padding:14px 16px 4px;display:flex;flex-direction:column;gap:12px}
+  .group{border:1px solid var(--line);border-radius:10px;background:#fafafc;padding:9px 14px 10px}
+  .gt{font-size:11px;font-weight:650;color:var(--sub);letter-spacing:.5px;margin-bottom:4px}
+  .srow{display:flex;align-items:flex-start;gap:9px;padding:5px 0}
+  .cb{flex:none;width:16px;height:16px;border-radius:4px;border:1.5px solid #c7c7cc;background:#fff;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800}
+  .cb.on{background:var(--blue);border-color:var(--blue)}
+  .srow .lab{font-size:13px;line-height:1.35}
+  .srow .desc{font-size:11.5px;color:var(--ter);margin-top:1px}
+  .inlinerow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;gap:10px}
+  .inlinerow .lab{font-size:13px}
+  .select{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;border:1px solid #d1d1d6;background:#fff;
+    border-radius:6px;padding:3px 9px;min-width:110px;justify-content:space-between;color:#1d1d1f}
+  .select .cv{color:var(--ter);font-size:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 4px}
+  .chip{font-size:12px;padding:3px 8px;border-radius:6px;background:#ececf0;color:#1d1d1f}
+  .chip.add{background:#fff;border:1px dashed #c7c7cc;color:var(--ter)}
+  .regexrow{display:flex;gap:8px;align-items:center}
+  .regex{flex:1;font-family:var(--mono);font-size:11.5px;padding:5px 8px;border-radius:6px;border:1px solid #d1d1d6;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .linkbtn{font-size:12px;color:var(--blue);white-space:nowrap}
+  .tester{display:flex;gap:8px;align-items:center;margin-top:4px}
+  .tester .tin{flex:1;font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid #d1d1d6;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3a3a3c}
+  .tbtn{font-size:12px;font-weight:600;padding:5px 10px;border-radius:6px;background:var(--blue);color:#fff;border:none;white-space:nowrap}
+  .tres{font-size:12px;font-weight:650;color:#1a7f37;background:#e7f6ec;padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .sfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    border-top:1px solid var(--line);background:#fafafc;padding:9px 14px;font-size:11.5px;color:var(--sub)}
+  .sfoot .perms{display:flex;gap:10px;align-items:center}
+  .sfoot .fbtn2{font-size:11.5px;padding:4px 9px;border-radius:6px;border:1px solid #d1d1d6;background:#fff;color:#1d1d1f}
+
+  /* ---------- ④ 权限弹窗 ---------- */
+  .alerts{display:flex;gap:28px;flex-wrap:wrap}
+  .alert{width:400px;max-width:100%;border-radius:14px;background:#f5f5f7;padding:22px 24px 16px;text-align:center;
+    box-shadow:0 16px 46px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.12)}
+  .alico{width:60px;height:60px;border-radius:13px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#4da3ff,#0a6cff);color:#fff;box-shadow:0 4px 12px rgba(10,108,255,.35)}
+  .alico svg{width:32px;height:32px}
+  .altitle{font-size:15px;font-weight:700;margin-bottom:5px}
+  .albody{font-size:12.5px;color:#3a3a3c;line-height:1.55;margin:0 auto 14px;max-width:310px}
+  .albtns{display:flex;justify-content:flex-end;gap:8px}
+  .albtn{font-size:12.5px;padding:5px 16px;border-radius:7px;border:1px solid #c7c7cc;background:#fff;color:#1d1d1f}
+  .albtn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+
+  footer.pf{margin-top:6px;font-size:12px;color:var(--ter);text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="ph">
+    <div>
+      <h1>MessAuto Swift · UI 草图 v1</h1>
+      <p>2026-12-24 · 验收标准：实现界面需与本草图逐项一致（结构 / 行数 / 控件文字 / 相对位置）</p>
+    </div>
+    <span class="chip-tbd">待哥拍板</span>
+  </header>
+
+  <!-- ============ ① 菜单栏 + 下拉菜单 ============ -->
+  <section class="block">
+    <div class="bhead"><span class="bnum">1</span><h2>菜单栏图标 + 下拉菜单</h2><span class="tech">NSStatusItem + NSMenu</span></div>
+    <div class="mrow">
+      <div class="desktop">
+        <div class="menubar">
+          <div class="mbl">
+            <span class="apple"></span><b>访达</b><span>文件</span><span>编辑</span><span>显示</span><span>前往</span><span>窗口</span><span>帮助</span>
+          </div>
+          <div class="mbr">
+            <span class="mb-bat"></span>
+            <span class="mb-wifi"></span>
+            <span class="mb-ico active" title="MessAuto">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.5 5.5h13v8h-7.5l-3 2.5v-2.5h-2.5z"/><path d="M7.2 9.2l1.9 1.9 3.4-3.6"/>
+              </svg>
+            </span>
+            <span>12月24日 周四 10:19</span>
+          </div>
+        </div>
+
+        <div class="dropdown">
+          <div class="dd-head">
+            <div class="dd-title">
+              <span class="name">MessAuto</span>
+              <span class="live"><i class="dot g"></i>监听中</span>
+            </div>
+            <div class="dd-perm"><span class="ok">完全磁盘访问 ✓</span><span>·</span><span class="ok">辅助功能 ✓</span></div>
+          </div>
+          <div class="dd-sep"></div>
+          <div class="dd-item"><span class="ck">✓</span>自动粘贴</div>
+          <div class="dd-item"><span class="ck"></span>自动回车</div>
+          <div class="dd-item"><span class="ck"></span>直接输入（不占用剪贴板）</div>
+          <div class="dd-item"><span class="ck">✓</span>监听短信</div>
+          <div class="dd-item"><span class="ck">✓</span>监听邮件</div>
+          <div class="dd-item"><span class="ck">✓</span>悬浮窗</div>
+          <div class="dd-item"><span class="ck"></span>登录时启动</div>
+          <div class="dd-sep"></div>
+          <div class="dd-item hov"><span class="ck"></span>设置…<span class="k">⌘,</span></div>
+          <div class="dd-item"><span class="ck"></span>打开配置文件<span class="k"></span></div>
+          <div class="dd-item"><span class="ck"></span>打开日志<span class="k"></span></div>
+          <div class="dd-sep"></div>
+          <div class="dd-item"><span class="ck"></span>检查更新…<span class="k"></span></div>
+          <div class="dd-item"><span class="ck"></span>删除图标（重启恢复）<span class="k"></span></div>
+          <div class="dd-sep"></div>
+          <div class="dd-item"><span class="ck"></span>退出 MessAuto<span class="k">⌘Q</span></div>
+        </div>
+      </div>
+
+      <ol class="notes">
+        <li data-n="1"><b>菜单栏图标</b>：模板图标（气泡+对勾），随菜单栏深浅色自动反色；运行中常显。</li>
+        <li data-n="2"><b>状态头</b>：左边 MessAuto，右边「● 监听中」（监听项全关时显示「已暂停」灰点）；下一行权限徽标：两项都 ✓ 为绿，缺失项变琥珀色可点的「⚠ 去授权…」。</li>
+        <li data-n="3"><b>7 个勾选项</b>：与设置窗口、config.toml 双向同步；点击即时生效并写盘。文案照图上，不简写。</li>
+        <li data-n="4"><b>设置…（⌘,）</b>：打开设置窗口（见 ③）——上游只有「配置」，这里新增可视化设置，同时保留「打开配置文件」「打开日志」。</li>
+        <li data-n="5"><b>检查更新…</b>：打开 GitHub Releases 页（v1 不做应用内自更新）。</li>
+        <li data-n="6"><b>删除图标（重启恢复）</b>：即上游「隐藏图标」；重启 App 后恢复。悬停行高亮成蓝底（图中「设置…」一行的样子）。</li>
+        <li data-n="7"><b>退出</b>：停止监听并退出；登录启动由「登录时启动」开关管理。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ② 悬浮窗 ============ -->
+  <section class="block">
+    <div class="bhead"><span class="bnum">2</span><h2>悬浮窗（两种来源变体）</h2><span class="tech">NSPanel · 220×150 pt · 进程内单例</span></div>
+    <div class="mrow">
+      <div class="frow">
+        <div class="float">
+          <div class="fclose"></div>
+          <span class="fsrc im">iMessage</span>
+          <div class="fcode">724818</div>
+          <div class="ffrom">来自 iMessage</div>
+          <div class="fhint">点击下方按钮填入当前输入框</div>
+          <div class="fbtns">
+            <div class="fbtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/></svg>复制</div>
+            <div class="fbtn pri">粘贴</div>
+            <div class="fbtn">回车 ⏎</div>
+          </div>
+        </div>
+        <div class="float">
+          <div class="fclose"></div>
+          <span class="fsrc mail">Mail</span>
+          <div class="fcode">134560</div>
+          <div class="ffrom">来自 Mail</div>
+          <div class="fhint">点击下方按钮填入当前输入框</div>
+          <div class="fbtns">
+            <div class="fbtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/></svg>复制</div>
+            <div class="fbtn pri">粘贴</div>
+            <div class="fbtn">回车 ⏎</div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="notes">
+        <li data-n="1"><b>无边框悬浮 NSPanel</b>（nonactivating，不抢输入焦点）；出现在鼠标光标附近，贴边自动内收，不出屏。</li>
+        <li data-n="2"><b>来源徽标</b>：iMessage 蓝 / Mail 橙 / 测试灰；下面一行同文「来自 …」。</li>
+        <li data-n="3"><b>点验证码大字</b> = 逐字直接输入到当前输入框（<b>不占用剪贴板</b>）；若开启「自动回车」随后按 Return。</li>
+        <li data-n="4"><b>三个按钮</b>（30pt 高、带文字）：「复制」= 写剪贴板并关闭；「粘贴」= 复制 + 模拟 ⌘V；「回车 ⏎」= 模拟按 Return。</li>
+        <li data-n="5"><b>左上角红点</b>关闭；无操作 10 分钟自动关闭（同上游 lifetime=600s）。</li>
+        <li data-n="6"><b>单例</b>：新验证码到来原地替换内容并重新定位，不叠多个窗（上游每码一个子进程会叠堆）。</li>
+        <li data-n="7">开启「悬浮窗」时优先弹窗，不自动粘贴（同上游）；点完按钮/输入后窗自动关。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ③ 设置窗口 ============ -->
+  <section class="block">
+    <div class="bhead"><span class="bnum">3</span><h2>设置窗口</h2><span class="tech">SwiftUI · 520 宽 · 读写同一份 config.toml</span></div>
+    <div class="mrow">
+      <div class="settings">
+        <div class="stbar">
+          <div class="lights"><span class="light lt-r"></span><span class="light lt-y"></span><span class="light lt-g"></span></div>
+          <div class="sttl">MessAuto 设置</div>
+        </div>
+        <div class="sbody">
+
+          <div class="group">
+            <div class="gt">投递</div>
+            <div class="srow"><span class="cb on">✓</span><div><div class="lab">自动粘贴</div><div class="desc">检测到验证码后自动按 ⌘V 粘贴</div></div></div>
+            <div class="srow"><span class="cb"></span><div><div class="lab">自动回车</div><div class="desc">粘贴或输入后自动按 Return</div></div></div>
+            <div class="srow"><span class="cb"></span><div><div class="lab">直接输入</div><div class="desc">逐字键入验证码，不占用剪贴板</div></div></div>
+            <div class="srow"><span class="cb on">✓</span><div><div class="lab">悬浮窗</div><div class="desc">在光标旁弹出验证码小窗（开启时不自动粘贴）</div></div></div>
+          </div>
+
+          <div class="group">
+            <div class="gt">监听与启动</div>
+            <div class="srow"><span class="cb on">✓</span><div><div class="lab">监听短信</div><div class="desc">监控「信息」(Messages)</div></div></div>
+            <div class="srow"><span class="cb on">✓</span><div><div class="lab">监听邮件</div><div class="desc">监控「邮件」(Mail)</div></div></div>
+            <div class="srow"><span class="cb on">✓</span><div><div class="lab">登录时启动</div><div class="desc">开机自动运行（SMAppService）</div></div></div>
+            <div class="inlinerow"><span class="lab">语言</span><span class="select"><span>跟随系统</span><span class="cv">▾</span></span></div>
+          </div>
+
+          <div class="group">
+            <div class="gt">识别规则</div>
+            <div class="srow"><div style="width:100%"><div class="lab" style="font-size:12.5px;margin-bottom:4px">关键词（触发词）</div>
+              <div class="chips">
+                <span class="chip">验证码</span><span class="chip">动态密码</span><span class="chip">验证</span><span class="chip">代码</span>
+                <span class="chip">verification code</span><span class="chip">captcha code</span><span class="chip">verification</span>
+                <span class="chip">captcha</span><span class="chip">code</span><span class="chip">인증</span><span class="chip add">+ 添加</span>
+              </div>
+            </div></div>
+            <div style="padding:4px 0 2px">
+              <div class="lab" style="font-size:12.5px;margin-bottom:4px">验证码正则</div>
+              <div class="regexrow">
+                <div class="regex">(?=[a-zA-Z0-9-]*[0-9])[a-zA-Z0-9-]{4,8}</div>
+                <span class="linkbtn">恢复默认</span>
+              </div>
+            </div>
+            <div class="tester">
+              <div class="tin">【腾讯云】验证码：134560，5分钟内有效，请勿泄漏</div>
+              <button class="tbtn" type="button">试一下</button>
+              <span class="tres">→ 134560</span>
+            </div>
+          </div>
+
+        </div>
+        <div class="sfoot">
+          <div class="perms"><span><i class="dot g"></i> 完全磁盘访问 ✓</span><span><i class="dot g"></i> 辅助功能 ✓</span></div>
+          <div style="display:flex;gap:6px"><span class="fbtn2">打开配置文件</span><span class="fbtn2">打开日志</span></div>
+        </div>
+      </div>
+
+      <ol class="notes">
+        <li data-n="1"><b>相对上游的升级</b>：上游「配置」只打开 TOML 文件；这里给可视化设置窗口，仍然读写同一份 <code>~/Library/Application Support/messauto/config.toml</code>（双向同步，老配置直接可用）。</li>
+        <li data-n="2"><b>三组</b>：投递（4 开关）、监听与启动（3 开关 + 语言下拉）、识别规则。每个开关下方有灰色说明。</li>
+        <li data-n="3"><b>语言下拉</b>：跟随系统 / 简体中文 / English（上游只跟系统语言，这里多给一个手动项）。</li>
+        <li data-n="4"><b>关键词</b>显示成标签，点「+ 添加」新增、点标签可删；<b>正则</b>可编辑，旁边「恢复默认」。</li>
+        <li data-n="5"><b>试一下</b>：用当前关键词 + 正则对左侧示例文本立刻跑一次提取，右侧显示结果（图中 <code>→ 134560</code>），用来直接验证规则是否好使。</li>
+        <li data-n="6"><b>底部</b>：权限徽标与菜单状态头同源（缺权限显示琥珀 ⚠）；右边两按钮 = 菜单里同款入口。</li>
+        <li data-n="7"><b>即时生效</b>：任何改动立即写回 config.toml，不需要「保存」按钮。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ④ 权限弹窗 ============ -->
+  <section class="block">
+    <div class="bhead"><span class="bnum">4</span><h2>权限引导弹窗</h2><span class="tech">NSAlert · 后台检测不阻塞</span></div>
+    <div class="alerts">
+      <div class="alert">
+        <div class="alico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6.5h16v10h-9l-3.5 3v-3H4z"/><path d="M8.5 11.5l2.2 2.2 4-4.2"/>
+          </svg>
+        </div>
+        <div class="altitle">需要权限</div>
+        <div class="albody">MessAuto 需要「完全磁盘访问权限」来监听消息并提取验证码。请在系统设置中授予权限。</div>
+        <div class="albtns"><button class="albtn" type="button">稍后</button><button class="albtn pri" type="button">打开设置</button></div>
+      </div>
+
+      <div class="alert">
+        <div class="alico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6.5h16v10h-9l-3.5 3v-3H4z"/><path d="M8.5 11.5l2.2 2.2 4-4.2"/>
+          </svg>
+        </div>
+        <div class="altitle">需要权限</div>
+        <div class="albody">MessAuto 需要「辅助功能权限」来把验证码自动填入输入框。请在系统设置中授予权限。</div>
+        <div class="albtns"><button class="albtn" type="button">稍后</button><button class="albtn pri" type="button">打开设置</button></div>
+      </div>
+    </div>
+
+    <ol class="notes" style="margin-top:16px;flex:initial;max-width:760px">
+      <li data-n="1"><b>启动时后台检测</b>：FDA 探测（能否打开 chat.db）+ 辅助功能（AXIsProcessTrusted）；缺哪个弹哪个，不阻塞主流程。</li>
+      <li data-n="2"><b>打开设置</b>：跳系统设置对应面板（完全磁盘访问 / 辅助功能）；「稍后」关闭，状态头持续提醒。</li>
+      <li data-n="3">文案与上游一致（中文）；英文环境走 English 文案。</li>
+    </ol>
+  </section>
+
+  <footer class="pf">MessAuto Swift · UI 草图 v1 · 拍板后按此稿实现，验收逐项核对</footer>
+</div>
+</body>
+</html>
