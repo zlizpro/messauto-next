@@ -224,5 +224,6 @@ version = 1
 - 真机 E2E：回放「无关键词」邮件（测试邮件¶221133 5分钟内有效 发自我的手机）→ `code found (len 6) from Mail` → 悬浮窗 Mail 徽标 + 221133 ✓
 - 已重装 /Applications/码上.app；config.toml 的关键词表已同步更新（老配置文件不会自动继承新默认 → 本次手动更新，新装用新默认）
 - 檐雀同步：CodeParser 同改 + MessAutoManager 加一次性迁移 `messAutoKeywordsMergedV2`（把新默认关键词并进已存 Defaults 列表）；DEBUG BUILD SUCCEEDED，未安装/未推送。
+- 13:36 哥说装：`pkill -9 -x EavesSparrow` → 旧包移废纸篓 `EavesSparrow-old-0.3.12-20261224.app` → `ditto .xcodebuild-dd/Build/Products/Debug/EavesSparrow.app /Applications/EavesSparrow.app` → codesign --verify ok（Authority=Eaves Sparrow Signing）→ 版本仍是 0.3.12 (48) → 启动正常（cast started / LocalSend / DLNA 日志正常）。messAutoEnabled=false（插件总开关仍关，避免与码上双弹窗）；plist 显示 messAutoKeywordsMergedV2=true（迁移已跑）。
 
 
