@@ -2,37 +2,37 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleName</key>
-	<string>码上</string>
 	<key>CFBundleDisplayName</key>
 	<string>码上</string>
 	<key>CFBundleExecutable</key>
 	<string>Mashang</string>
-	<key>CFBundleIdentifier</key>
-	<string>com.sining.messauto.swift</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.sining.messauto.swift</string>
+	<key>CFBundleName</key>
+	<string>码上</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.1.1</string>
+	<string>0.1.2</string>
 	<key>CFBundleVersion</key>
-	<string>2</string>
-	<key>SUFeedURL</key>
-	<string>https://zlizpro.github.io/messauto-next/appcast.xml</string>
-	<key>SUPublicEDKey</key>
-	<string>dvw2LmA3RjgjvbuoCvp5si3dlotX3obIpHeE8sqjOsU=</string>
-	<key>SUEnableAutomaticChecks</key>
-	<true/>
+	<string>3</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHighResolutionCapable</key>
 	<true/>
-	<key>LSApplicationCategoryType</key>
-	<string>public.app-category.utilities</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 zlizpro. GPL-3.0. Portions derived from MessAuto (MIT, © 2023 LeeeSe).</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://zlizpro.github.io/messauto-next/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>dvw2LmA3RjgjvbuoCvp5si3dlotX3obIpHeE8sqjOsU=</string>
 </dict>
 </plist>
