@@ -226,4 +226,12 @@ version = 1
 - 檐雀同步：CodeParser 同改 + MessAutoManager 加一次性迁移 `messAutoKeywordsMergedV2`（把新默认关键词并进已存 Defaults 列表）；DEBUG BUILD SUCCEEDED，未安装/未推送。
 - 13:36 哥说装：`pkill -9 -x EavesSparrow` → 旧包移废纸篓 `EavesSparrow-old-0.3.12-20261224.app` → `ditto .xcodebuild-dd/Build/Products/Debug/EavesSparrow.app /Applications/EavesSparrow.app` → codesign --verify ok（Authority=Eaves Sparrow Signing）→ 版本仍是 0.3.12 (48) → 启动正常（cast started / LocalSend / DLNA 日志正常）。messAutoEnabled=false（插件总开关仍关，避免与码上双弹窗）；plist 显示 messAutoKeywordsMergedV2=true（迁移已跑）。
 
+## 16. 码上独立发布（2026-12-24 13:42）
+
+- 仓库：`github.com/zlizpro/messauto-next`（private，gh repo create --private --source . --remote origin --push；main 已推 6898cbd）
+- tag `v0.1.0`，Release「码上 v0.1.0」：asset `Mashang-0.1.0.zip`（788,801 bytes，sha256 ed8b08f1…，下载后 sha 与本地一致）
+- 构建：`sh scripts/build_app.sh`（universal x86_64 arm64，Authority=MessAuto Signing，0.1.0 / build 1）→ `ditto -c -k --keepParent dist/码上.app ~/dev/messauto-release/Mashang-0.1.0.zip`
+- Release notes：`~/dev/messauto-release/RELEASE_NOTES_v0.1.0.md`；README 加了下载/Releases 段
+- 檐雀 v0.3.13（build 49）同一天已发布（见上一节），/Applications 已换 Release 构建
+
 
