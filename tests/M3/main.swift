@@ -46,6 +46,17 @@ check(code(of: foldedMail) == "135790", "折行 Content-Type 头部")
 let htmlMail = "Content-Type: text/html; charset=UTF-8\r\n\r\n<html><body><div style=\"font-family:Arial\">【测试】验证码：<b>112233</b></div></body></html>"
 check(code(of: htmlMail) == "112233", "仅 text/html → 去标签兜底")
 
+// 5b. 主题含关键词、正文只有数字（真实 QQ 邮箱 HTML 邮件）→ 主题 + 正文合并提取
+let subjectMail = "Subject: =?UTF-8?B?5rWL6K+V6aqM6K+B56CB?=\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n<html><body><style>p{color:red}</style><p>221133</p><p>5分钟内有效</p></body></html>"
+check(MIMEParser.subject(from: Data(subjectMail.utf8)) == "测试验证码", "Subject RFC2047 解码")
+let subjectCombined = (MIMEParser.subject(from: Data(subjectMail.utf8)) ?? "") + "\n" + (MIMEParser.extractPlainText(from: Data(subjectMail.utf8)) ?? "")
+check(CodeParser.extract(from: subjectCombined) == "221133", "主题关键词 + 正文数字 → 提取 221133")
+
+// 5c. 邮箱路径过滤（中文本地化收件箱）
+check(MailMonitor.isInboxPath("/x/V10/u/收件箱.mbox/m/1.emlx"), "收件箱.mbox 识别为收件箱")
+check(!MailMonitor.isInboxPath("/x/V10/u/Junk.mbox/m/1.emlx"), "Junk.mbox 排除")
+check(!MailMonitor.isInboxPath("/x/V10/u/已删除邮件.mbox/m/1.emlx"), "已删除邮件.mbox 排除")
+
 // 6. 既没有 text/plain 也没有 text/html
 let binaryMail = "Content-Type: application/pdf\r\nContent-Transfer-Encoding: base64\r\n\r\nJVBERi0xLjQ=\r\n"
 check(MIMEParser.extractPlainText(from: Data(binaryMail.utf8)) == nil, "无文本部件 → nil")

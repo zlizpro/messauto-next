@@ -178,8 +178,8 @@ public final class MessAutoEngine {
     private func process(text: String, source: String) {
         // 调试：MASHANG_DEBUG=1 时打印通知/邮件文本摘要（不含正文全文）
         if ProcessInfo.processInfo.environment["MASHANG_DEBUG"] != nil {
-            let preview = text.prefix(50).replacingOccurrences(of: "\n", with: "¶")
-            log("messauto debug: text len=\(text.count) preview=\(preview)")
+        let preview = text.prefix(50).replacingOccurrences(of: "\n", with: "¶")
+        log("messauto debug: [\(source)] text len=\(text.count) preview=\(preview)")
         }
         guard let code = CodeParser.extract(from: text,
                                             keywords: settings.keywords,

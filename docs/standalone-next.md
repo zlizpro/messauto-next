@@ -195,4 +195,21 @@ version = 1
 - **修复**：`MessagesMonitor` 加 **1s 轮询兜底**（stat `chat.db / -wal / -shm` 的 size+mtime 签名，变了才 `_poll()`；空闲零 SQL；`stop()`/`deinit` 取消 timer；FSEvent 保留作快路径）。同一补丁已移植到檐雀 `EavesSparrow/MessAuto/MessagesMonitor.swift`（+ `NotificationMonitor.pollTick` 自愈），檐雀 `xcodebuild Debug` → BUILD SUCCEEDED（未安装/未推送，等哥）。
 - **诊断**：App 加 `--dump-messages`（读 chat.db 最近 6 条 → rowid / textLen / recovered / code / preview，读完退出）；debug 日志 env：独立版 `MASHANG_DEBUG=1`（engine 文本摘要、消息 FSEvent raw、poll 条数 / 水位），檐雀用 `MESS_AUTO_DEBUG`。
 
+## 14. 邮件源真机实测（2026-12-24 13:27–13:32）
+
+真机：哥用手机邮箱发普通邮件到 Apple Mail（HTML-only，Subject「测试验证码」，正文「221133 5分钟内有效 发自我的手机」）→ 没弹窗。
+
+**诊断（三条叠加）**
+1. 本地化邮箱名：第二个账号的收件箱叫 `收件箱.mbox`（不是 `INBOX.mbox`），原 `path.contains("INBOX.mbox")` 过滤会直接忽略它；且邮件后来被移到 `已删除邮件.mbox`。
+2. 关键词只在 Subject：正文只有数字（无「验证码」）→ CodeParser 只看正文 → nil；需要 `MIMEParser.subject(from:)`（RFC 2047 B/Q 解码）+ 主题、正文合并。
+3. `htmlToText` 去标签后留下 1922 字符的大段空白/换行 → 关键词与验证码字节距离 > 100 字节（CodeParser 上限）→ html 文本需归一化空白。
+
+**修复（已装，E2E 回放通过）**
+- `MailMonitor.isInboxPath(_:)`：任意 `.mbox/` 内的 .emlx，排除 junk/spam/deleted/trash/sent/draft/outbox/archive + 中文名（垃圾/已删除/废纸/寄件/草稿/归档/封存）→ 兼容 `收件箱.mbox`
+- `MIMEParser.subject(from:)` + `decodeHeaderValue`（RFC 2047 B/Q）；`MailMonitor.process` 把 `subject + "\n" + body` 合并给 CodeParser（subject 在前）
+- `MIMEParser.htmlToText` 空白归一化（components separatedBy whitespacesAndNewlines → join " "）
+- 诊断参数：`--export-mail [N]`（把 V10 最新 N 个 .emlx 拷到 `Application Support/messauto/maildebug/`，供本地分析）；`--mail-inject-test [file.emlx]`（把真实 emlx 回放到 V10/ZZTestINBOX.mbox 验证整链，可带路径）；`--mail-clean-test`（删测试目录）
+- 验证：回放哥的真邮件：`debug: [Mail] text len=29 preview=测试验证码¶96 221133 5分钟内有效 发自我的手机` → `code found (len 6) from Mail` → 悬浮窗 Mail 徽标 + 221133 ✓；M3 测试 29/29（新增 Subject 解码 / 主题+正文合并 / 收件箱·垃圾箱路径过滤 共 5 条）
+- 檐雀同步已改同一套（MIMEParser.swift、MailMonitor.swift），DEBUG BUILD SUCCEEDED；未安装、未推送。
+
 

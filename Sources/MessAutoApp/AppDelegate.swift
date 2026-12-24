@@ -33,6 +33,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
+        if args.contains("--export-mail") {
+            var limit = 6
+            if let i = args.firstIndex(of: "--export-mail"), i + 1 < args.count, let n = Int(args[i + 1]) { limit = n }
+            DispatchQueue.global().async {
+                let lines = DebugMailExport.exportRecent(limit: limit)
+                for line in lines {
+                    FileLog.shared.info("export-mail: \(line)")
+                    fputs(line + "\n", stderr)
+                }
+                DispatchQueue.main.async { NSApp.terminate(nil) }
+            }
+            return
+        }
+
+        if args.contains("--mail-inject-test") {
+            var fromPath: String? = nil
+            if let i = args.firstIndex(of: "--mail-inject-test"), i + 1 < args.count {
+                let candidate = args[i + 1]
+                if !candidate.hasPrefix("-"), FileManager.default.fileExists(atPath: candidate) {
+                    fromPath = candidate
+                }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                let msg = DebugMailInject.inject(fromPath: fromPath)
+                FileLog.shared.info("mail inject test: \(msg)")
+                fputs(msg + "\n", stderr)
+            }
+        }
+
+        if args.contains("--mail-clean-test") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                let msg = DebugMailInject.clean()
+                FileLog.shared.info("mail clean test: \(msg)")
+                fputs(msg + "\n", stderr)
+                DispatchQueue.main.async { NSApp.terminate(nil) }
+            }
+            return
+        }
+
         if args.contains("--test") {
             runTestMode()
             if args.contains("--test-exit") {
