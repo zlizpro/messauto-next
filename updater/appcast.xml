@@ -6,6 +6,19 @@
         <description>Most recent changes with links to updates.</description>
         <language>zh-CN</language>
         <item>
+            <title>Version 0.1.2</title>
+            <pubDate>Thu, 24 Dec 2026 13:49:36 +0800</pubDate>
+            <sparkle:version>3</sparkle:version>
+            <sparkle:shortVersionString>0.1.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[# 码上 v0.1.2 · MessAuto Next
+
+- Sparkle 更新检查加诊断日志：appcast 加载条数 / 发现新版本 / 未找到更新 / 错误 都会写进 `app.log`
+- 明确声明不支持 gentle reminders，去掉后台 App 的 Sparkle 警告提示（手动「检查更新…」与自动检查弹窗照常）
+- 版本 0.1.2 / build 3]]></description>
+            <enclosure url="https://github.com/zlizpro/messauto-next/releases/download/v0.1.2/Mashang-0.1.2.zip" sparkle:edSignature="jZ+XS0lkB1qkPXO1ozf5rxUNJE9RhgkIWDbKy8PttlIaAeaT1/cmeFrtUv6TCvPJlRNsPrntWxcyEefDA4AVCA==" length="1896452" type="application/octet-stream" />
+        </item>
+        <item>
             <title>Version 0.1.1</title>
             <pubDate>Thu, 24 Dec 2026 13:45:17 +0800</pubDate>
             <sparkle:version>2</sparkle:version>
