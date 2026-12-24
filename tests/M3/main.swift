@@ -57,6 +57,16 @@ check(MailMonitor.isInboxPath("/x/V10/u/收件箱.mbox/m/1.emlx"), "收件箱.mb
 check(!MailMonitor.isInboxPath("/x/V10/u/Junk.mbox/m/1.emlx"), "Junk.mbox 排除")
 check(!MailMonitor.isInboxPath("/x/V10/u/已删除邮件.mbox/m/1.emlx"), "已删除邮件.mbox 排除")
 
+// 5d. 新关键词 / 4 位 / 字母数字混合 / 时限短语兜底（方案 1 + 方案 2）
+check(CodeParser.extract(from: "您的校验码：4821，请勿泄露") == "4821", "校验码 + 4 位数字")
+check(CodeParser.extract(from: "安全码 A7B9C2 请勿泄露") == "A7B9C2", "安全码 + 字母数字混合")
+check(CodeParser.extract(from: "确认码：ab12cd，10分钟内有效") == "ab12cd", "确认码 + 小写字母数字")
+check(CodeParser.extract(from: "OTP: 9K3M") == "9K3M", "英文 OTP 关键词 + 4 位字母数字")
+check(CodeParser.extract(from: "Your passcode is 482913") == "482913", "英文 passcode 关键词")
+check(CodeParser.extract(from: "221133 5分钟内有效 发自我的手机") == "221133", "无关键词 → 时限短语兜底")
+check(CodeParser.extract(from: "482913 expires in 5 minutes") == "482913", "无关键词 → 英文时限兜底")
+check(CodeParser.extract(from: "221133 5分钟内有效 发自我的手机", allowFallback: false) == nil, "关闭兜底时无关键词返回 nil")
+
 // 6. 既没有 text/plain 也没有 text/html
 let binaryMail = "Content-Type: application/pdf\r\nContent-Transfer-Encoding: base64\r\n\r\nJVBERi0xLjQ=\r\n"
 check(MIMEParser.extractPlainText(from: Data(binaryMail.utf8)) == nil, "无文本部件 → nil")

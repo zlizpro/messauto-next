@@ -212,4 +212,17 @@ version = 1
 - 验证：回放哥的真邮件：`debug: [Mail] text len=29 preview=测试验证码¶96 221133 5分钟内有效 发自我的手机` → `code found (len 6) from Mail` → 悬浮窗 Mail 徽标 + 221133 ✓；M3 测试 29/29（新增 Subject 解码 / 主题+正文合并 / 收件箱·垃圾箱路径过滤 共 5 条）
 - 檐雀同步已改同一套（MIMEParser.swift、MailMonitor.swift），DEBUG BUILD SUCCEEDED；未安装、未推送。
 
+## 15. 关键词扩充 + 时限短语兜底（2026-12-24 13:36）
+
+哥要求「两种都加」：
+1. **方案 1（关键词表）**：`CodeParser.defaultKeywords` / config.toml `verification_keywords` 扩到 24 个：
+   - 中文：验证码、校验码、验证代码、动态密码、动态码、安全码、确认码、登录码、激活码、验证、代码
+   - 英文：verification code、verify code、captcha code、confirmation code、authentication code、one-time code、one time code、passcode、otp、verification、captcha、code；韩文 인증
+   - 正则 `(?=[a-zA-Z0-9-]*[0-9])[a-zA-Z0-9-]{4,8}` 本来就覆盖 4 位数字 + 字母数字混合（如 4821 / A7B9C2 / ab12cd / 9K3M），只补测试不改规则；连字符 ≤1
+2. **方案 2（放宽兜底）**：`CodeParser.fallbackKeywords`（分钟内有效/失效/使用、秒内有效/失效、内有效、expires in/expire in/valid for/expires/expire）；`extract()` 先按关键词匹配，失败且 `allowFallback=true`（默认）时再以时限短语为锚点匹配一次（同样 100 字节内最近候选）。`allowFallback: false` 可关闭。
+- 测试：M1 24/24 不变；M3 37/37（新增 8 条：校验码+4位、安全码+A7B9C2、确认码+ab12cd、OTP+9K3M、passcode、中文时限兜底 221133、英文 expires 兜底、关闭兜底→nil）
+- 真机 E2E：回放「无关键词」邮件（测试邮件¶221133 5分钟内有效 发自我的手机）→ `code found (len 6) from Mail` → 悬浮窗 Mail 徽标 + 221133 ✓
+- 已重装 /Applications/码上.app；config.toml 的关键词表已同步更新（老配置文件不会自动继承新默认 → 本次手动更新，新装用新默认）
+- 檐雀同步：CodeParser 同改 + MessAutoManager 加一次性迁移 `messAutoKeywordsMergedV2`（把新默认关键词并进已存 Defaults 列表）；DEBUG BUILD SUCCEEDED，未安装/未推送。
+
 
